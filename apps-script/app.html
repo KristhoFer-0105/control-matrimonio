@@ -133,7 +133,7 @@ const TABS={fams:'id',guests:'id',tables:'id',prov:'k',gifts:'id',ahorros:'id'};
 const EMPTY=()=>({v:2,boda:{},meta:{},fams:[],guests:[],tables:[],prov:[],gifts:[],ahorros:[]});
 const CONNKEY='boda-conexion',CACHEKEY='boda-cache';
 /* Enlace de la aplicación web de Apps Script: todo se guarda siempre en la nube (Google Sheets) */
-const NUBE='https://script.google.com/macros/s/AKfycbyjgJJMh3f_lBKusxB_EFsa7Dsq_CNscCFQu0GC7kkcfL4nhNnZx6X6qt18TuIPb-s2/exec';
+const NUBE='https:\/\/script.google.com/macros/s/AKfycbyjgJJMh3f_lBKusxB_EFsa7Dsq_CNscCFQu0GC7kkcfL4nhNnZx6X6qt18TuIPb-s2/exec';
 let CONN={};try{CONN=JSON.parse(localStorage.getItem(CONNKEY))||{};}catch(e){}
 if(!GAS&&!CONN.u)CONN.u=NUBE;
 const REMOTE=()=>!!(GAS||CONN.u)&&!!CONN.k;
@@ -228,7 +228,7 @@ const ROL={directa:{l:'Familia directa',c:'var(--acc)',i:'i-crown'},dama:{l:'Dam
 const badge=(g,m)=>{const r=ROL[g.rol];if(!r)return'';const sv=`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${r.i}"/></svg>`;return m==='i'?`<span class="rbi" style="--rc:${r.c}" title="${r.l}">${sv}</span>`:`<span class="rb${m?' big':''}" style="--rc:${r.c}">${sv}${r.l}</span>`;};
 const mono=(g,cls)=>`<span class="${cls||'mono'}${ROL[g.rol]?' rr':''}" style="--rc:${ROL[g.rol]?ROL[g.rol].c:'transparent'};background:linear-gradient(140deg,${col(g.lado)},color-mix(in srgb,${col(g.lado)} 55%,#2a1840))">${esc(g.nom?ini(g.nom):'+1')}</span>`;
 const waNum=c=>(c||'').replace(/\D/g,'');
-const waA=(cel,txt)=>cel?`<a class="wa" href="https://wa.me/${waNum(cel)}${txt?'?text='+encodeURIComponent(txt):''}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>${esc(cel)}</a>`:'<span class="mut">Sin celular</span>';
+const waA=(cel,txt)=>cel?`<a class="wa" href="https:\/\/wa.me/${waNum(cel)}${txt?'?text='+encodeURIComponent(txt):''}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>${esc(cel)}</a>`:'<span class="mut">Sin celular</span>';
 const at=t=>S.guests.filter(g=>g.mesa===t.id&&act(g)).sort((a,b)=>a.fam.localeCompare(b.fam)||a.ts-b.ts);
 const free=t=>t.cap-at(t).length;
 const TB=id=>S.tables.find(t=>t.id===id);
@@ -427,7 +427,7 @@ function renderInv(){
     <div class="rsvp"><h3>Confirmación de asistencia</h3>
      <div class="seg" style="margin-top:10px">${[['C','Confirmó'],['P','Pendiente'],['R','No asiste']].map(([k,l])=>`<label class="opt opt${k}"><input type="radio" name="rsvp" value="${k}"${g.est===k?' checked':''}${tit&&tit.est==='R'&&k!=='R'?' disabled':''}><span>${l}</span></label>`).join('')}</div>
      <p class="mut small" style="margin-top:10px">${g.est==='P'?'Aún no responde.':'Respondió el '+esc(short(g.resp)||'—')+'.'}${comp.length?' Si no asiste, su acompañante tampoco.':''}</p>
-     ${g.est==='P'&&cel?`<a class="btn" style="margin-top:12px" href="https://wa.me/${waNum(cel)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${icon('i-wa')}Pedir confirmación por WhatsApp</a>`:''}
+     ${g.est==='P'&&cel?`<a class="btn" style="margin-top:12px" href="https:\/\/wa.me/${waNum(cel)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${icon('i-wa')}Pedir confirmación por WhatsApp</a>`:''}
     </div>
    </article></div>`;
   const iq=$('#iq');iq.oninput=e=>{U.q=e.target.value;const p=e.target.selectionStart;renderInv();const n=$('#iq');n.focus();n.setSelectionRange(p,p);};
@@ -575,7 +575,7 @@ document.addEventListener('click',e=>{
   if(a==='addprov'){S.prov.push({k:uid('c'),l:'',prov:'',costo:0,pag:0});save();renderPlan();const ins=document.querySelectorAll('[data-f="l"]');const n=ins[ins.length-1];if(n){n.scrollIntoView({block:'center'});n.focus();}return;}
   if(el.dataset.pdel){if(el.dataset.c!=='1'){el.dataset.c='1';el.textContent='Toca otra vez para quitar';return;}S.prov=S.prov.filter(x=>x.k!==el.dataset.pdel);save();renderPlan();toast('Costo quitado');return;}
   if(a==='desconectar'){desconectar();return;}
-  if(a==='sharelink'){remote('info').then(r=>{const l='https://kristhofer-0105.github.io/control-matrimonio/#conectar='+encodeURIComponent(r.url);
+  if(a==='sharelink'){Promise.resolve().then(()=>{const l='https:\/\/kristhofer-0105.github.io/control-matrimonio/';
     (navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Enlace copiado. Envíalo a tu celular o a tu pareja.'),()=>{prompt('Copia este enlace:',l);});}).catch(()=>toast('No se pudo obtener el enlace'));return;}
   if(a==='auto')auto();
   if(a==='vaciar'){S.guests.forEach(g=>g.mesa='');U.sel=null;save();renderMesas();toast('Mesas vacías');}

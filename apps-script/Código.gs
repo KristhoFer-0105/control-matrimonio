@@ -28,7 +28,9 @@ function doGet() {
     .evaluate()
     .setTitle('Control de matrimonio')
     .setFaviconUrl('https://kristhofer-0105.github.io/control-matrimonio/icons/favicon-32.png')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    // Permite que la app instalada (GitHub) muestre esta misma página dentro de ella
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 /** La app instalada (GitHub) se conecta por aquí */
