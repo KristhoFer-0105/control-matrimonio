@@ -131,7 +131,10 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const TABS={fams:'id',guests:'id',tables:'id',prov:'k',gifts:'id'};
 const EMPTY=()=>({v:2,boda:{},meta:{},fams:[],guests:[],tables:[],prov:[],gifts:[]});
 const CONNKEY='boda-conexion',CACHEKEY='boda-cache';
+/* Enlace de la aplicación web de Apps Script: todo se guarda siempre en la nube (Google Sheets) */
+const NUBE='https://script.google.com/macros/s/AKfycbyjgJJMh3f_lBKusxB_EFsa7Dsq_CNscCFQu0GC7kkcfL4nhNnZx6X6qt18TuIPb-s2/exec';
 let CONN={};try{CONN=JSON.parse(localStorage.getItem(CONNKEY))||{};}catch(e){}
+if(!GAS&&!CONN.u)CONN.u=NUBE;
 const REMOTE=()=>!!(GAS||CONN.u)&&!!CONN.k;
 function migrate(s){
   s.boda=Object.assign({novia:'Novia',novio:'Novio',fecha:'',hora:'',lugar:'',ofic:'',ofTipo:'',ofCel:''},s.boda||{});
@@ -497,16 +500,14 @@ function renderCfg(){
   <div class="cfg">
    ${canInstall()?`<div class="card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><svg viewBox="0 0 512 512" style="width:72px;height:72px;flex:none"><use href="#logo"/></svg><div style="flex:1 1 220px"><h3>Instalar la app</h3><p class="mut small" style="margin-top:4px">Descárgala a tu celular o computador: queda con su ícono de anillos y se abre como una app.</p></div><button class="btn" data-act="install"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:currentColor"><use href="#i-dl"/></svg>Instalar</button></div>`:''}
    <div class="card"><h3>Datos compartidos</h3>${REMOTE()?`<p class="small" style="margin:6px 0 12px"><b style="color:var(--ok)">Conectado con Google Sheets.</b> Lo que guardas aquí lo ve tu pareja en unos segundos, desde el enlace de Apps Script o desde la app instalada.</p>
-     ${GAS?`<div class="seg"><button class="btn" data-act="sharelink">Copiar enlace para la app instalada</button><button class="btn gh" data-act="desconectar">Cerrar sesión en este dispositivo</button></div><p class="mut small" style="margin-top:10px">Abre ese enlace en el celular: conecta la app instalada con esta misma planilla (pedirá la clave).</p>`
-     :`<div class="seg"><button class="btn gh" data-act="desconectar">Desconectar</button></div>`}`
-    :`<p class="mut small" style="margin:6px 0 12px">Ahora los datos se guardan solo en este dispositivo. Conéctala con tu planilla de Google Sheets para que tú y tu pareja vean lo mismo.</p><button class="btn" data-act="conectar">Conectar con Google Sheets</button>`}</div>
+     <div class="seg">${GAS?'<button class="btn" data-act="sharelink">Copiar enlace de la app instalable</button>':''}<button class="btn gh" data-act="desconectar">Cerrar sesión en este dispositivo</button></div><p class="mut small" style="margin-top:10px">Al cerrar sesión, la app vuelve a pedir la clave. Los datos siguen en la nube.</p>`:''}</div>
    <div class="card"><h3>Tamaño de letra</h3><div class="seg" style="margin-top:10px">${o('fs','m','Normal')}${o('fs','l','Grande')}${o('fs','xl','Muy grande')}</div><p style="margin-top:12px">Así se lee un nombre: <b>Josefina Araya Pinto</b></p></div>
    <div class="card"><h3>Colores</h3><div class="sw" style="margin-top:10px">${pals.map(([v,l,a,b])=>o('pal',v,l,`<i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>`)).join('')}</div></div>
    <div class="card"><h3>Modo</h3><div class="seg" style="margin-top:10px">${o('mode','system','Según el sistema')}${o('mode','light','Claro')}${o('mode','dark','Oscuro')}</div></div>
    <div class="card"><h3>Animaciones</h3><div class="seg" style="margin-top:10px">${o('motion','on','Activadas')}${o('motion','off','Reducidas')}</div></div>
    <div class="card"><h3>Espaciado</h3><div class="seg" style="margin-top:10px">${o('dens','c','Cómodo')}${o('dens','k','Compacto')}</div></div>
-   <div class="card"><h3>Datos</h3><p class="mut small" style="margin:6px 0 12px">${REMOTE()?'Afecta a la planilla compartida: también lo verá tu pareja.':'Afecta solo a este dispositivo.'} Estas opciones reemplazan todo lo ingresado.</p>
-    <div class="seg"><button class="btn" data-act="blank">${U.reset==='blank'?'Toca otra vez para borrar todo':'Empezar en blanco'}</button><button class="btn gh" data-act="reset">${U.reset==='reset'?'Toca otra vez para confirmar':'Cargar datos de ejemplo'}</button></div></div>
+   <div class="card"><h3>Datos</h3><p class="mut small" style="margin:6px 0 12px">${REMOTE()?'Afecta a la planilla compartida: también lo verá tu pareja.':'Afecta solo a este dispositivo.'} “Empezar en blanco” borra todos los invitados, mesas, proveedores y regalos.</p>
+    <div class="seg"><button class="btn" data-act="blank">${U.reset==='blank'?'Toca otra vez para borrar todo':'Empezar en blanco'}</button></div></div>
   </div>`;
 }
 
@@ -542,7 +543,6 @@ document.addEventListener('click',e=>{
   if(el.dataset.gdel){S.gifts=S.gifts.filter(r=>r.id!==el.dataset.gdel);save();renderPlan();return;}
   const a=el.dataset.act;
   if(a==='install'){install();return;}
-  if(a==='conectar'){conectar();return;}
   if(a==='desconectar'){desconectar();return;}
   if(a==='sharelink'){remote('info').then(r=>{const l='https://kristhofer-0105.github.io/control-matrimonio/#conectar='+encodeURIComponent(r.url);
     (navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Enlace copiado. Envíalo a tu celular o a tu pareja.'),()=>{prompt('Copia este enlace:',l);});}).catch(()=>toast('No se pudo obtener el enlace'));return;}
@@ -593,7 +593,7 @@ function names(){
 }
 let started=false;
 function start(data){
-  S=migrate(data&&data.v===2?data:seed());S.cfg=loadCfg();S.defCap=S.meta.defCap;
+  S=migrate(data&&data.v===2?data:blank());S.cfg=loadCfg();S.defCap=S.meta.defCap;
   applyCfg();names();
   if(!started){started=true;go(location.hash.slice(1)||'panel',false);}else softRender();
   if(!data)save();
@@ -605,7 +605,7 @@ function lock(msg,mode){
   lockMode=mode||'entrar';const crear=lockMode==='crear';
   $('#lockT').textContent=crear?'Crea una clave de acceso para proteger los datos de tu planilla. Compártela solo con tu pareja.':'Escribe la clave de acceso para ver y editar los datos compartidos.';
   $('#lockB').textContent=crear?'Crear clave y entrar':'Entrar';
-  $('#lockU').hidden=GAS||!!CONN.u&&!/^url/.test(lockMode);$('#lockL').hidden=GAS;
+  $('#lockU').hidden=GAS||!!CONN.u&&!/^url/.test(lockMode);
   if(!GAS)$('#lockUrl').value=CONN.u||'';
   $('#lockMsg').textContent=msg||'';$('#lock').hidden=false;setTimeout(()=>($('#lockU').hidden?$('#lockK'):$('#lockUrl')).focus(),50);
 }
@@ -623,9 +623,7 @@ $('#lockF').addEventListener('submit',async e=>{
     CONN.k='';$('#lockMsg').textContent=errTxt(err);
   }
 });
-$('#lockL').addEventListener('click',()=>{CONN={};saveConn();$('#lock').hidden=true;boot();});
-function conectar(){lock('','url');}
-function desconectar(){CONN={};saveConn();localStorage.removeItem(CACHEKEY);if(GAS){location.reload();return;}base=null;let d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}start(d);syncOk();renderCfg();toast('Desconectado: ahora guarda solo en este dispositivo');}
+function desconectar(){CONN.k='';saveConn();localStorage.removeItem(CACHEKEY);location.reload();}
 /* enlace para conectar la app instalada: …github.io/control-matrimonio/#conectar=<enlace /exec> */
 if(!GAS&&/^#conectar=/.test(location.hash)){CONN={u:decodeURIComponent(location.hash.slice(10))};saveConn();try{history.replaceState(null,'','#panel');}catch(_){}}
 async function boot(pre){
