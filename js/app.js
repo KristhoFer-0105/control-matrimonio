@@ -81,7 +81,11 @@ const KEY='boda-preview-v2';
    <symbol id="i-menu" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="2.6" rx="1.3"/><rect x="3" y="10.7" width="18" height="2.6" rx="1.3"/><rect x="3" y="16.4" width="12" height="2.6" rx="1.3"/></symbol>
    <symbol id="i-cfg" viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8L2 13.7v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></symbol>
    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></symbol>`;
-  $('#defs').innerHTML=d+pe+wr+leaf+bud+rings+seal+envB+arch+cake+gift+ic;
+  const logo=`<linearGradient id="gLogo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9668d6"/><stop offset="1" stop-color="#442070"/></linearGradient>
+   <radialGradient id="gLogoHi" cx=".3" cy=".2" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+   <symbol id="logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="url(#gLogo)"/><rect width="512" height="512" rx="112" fill="url(#gLogoHi)"/><use href="#rings" x="56" y="104" width="400" height="300"/></symbol>
+   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M11 3.5a1 1 0 0 1 2 0v9.1l3.2-3.2a1 1 0 1 1 1.4 1.4l-4.9 4.9a1 1 0 0 1-1.4 0L6.4 10.8a1 1 0 1 1 1.4-1.4l3.2 3.2z"/><rect x="4" y="17.5" width="16" height="3" rx="1.5"/></symbol>`;
+  $('#defs').innerHTML=d+pe+wr+leaf+bud+rings+seal+envB+arch+cake+gift+ic+logo;
 }
 
 /* ---------- datos de ejemplo ---------- */
@@ -403,6 +407,7 @@ function renderCfg(){
   const pals=[['morado','Morado','#6b3fa0','#c9a8ef'],['rosa','Rosa empolvado','#a8466f','#f1b9cf'],['salvia','Salvia','#4b6f59','#b5d3bf'],['noche','Azul noche','#34478f','#b2bff2']];
   $('#v-ajustes').innerHTML=`<div class="vh"><div><h1>Ajustes de pantalla</h1><p class="mut">Cómo se ve la plataforma en este dispositivo.</p></div></div>
   <div class="cfg">
+   <div class="card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><svg viewBox="0 0 512 512" style="width:72px;height:72px;flex:none"><use href="#logo"/></svg><div style="flex:1 1 220px"><h3>Instalar la app</h3><p class="mut small" style="margin-top:4px">${isStandalone()?'Ya la estás usando instalada.':'Descárgala a tu celular o computador: queda con su ícono de anillos y se abre como una app.'}</p></div>${isStandalone()?'':'<button class="btn" data-act="install"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:currentColor"><use href="#i-dl"/></svg>Instalar</button>'}</div>
    <div class="card"><h3>Tamaño de letra</h3><div class="seg" style="margin-top:10px">${o('fs','m','Normal')}${o('fs','l','Grande')}${o('fs','xl','Muy grande')}</div><p style="margin-top:12px">Así se lee un nombre: <b>Josefina Araya Pinto</b></p></div>
    <div class="card"><h3>Colores</h3><div class="sw" style="margin-top:10px">${pals.map(([v,l,a,b])=>o('pal',v,l,`<i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>`)).join('')}</div></div>
    <div class="card"><h3>Modo</h3><div class="seg" style="margin-top:10px">${o('mode','system','Según el sistema')}${o('mode','light','Claro')}${o('mode','dark','Oscuro')}</div></div>
@@ -432,7 +437,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('button,[data-close]');if(!el)return;
   if(el.dataset.go){if(el.dataset.tblgo)U.tbl=el.dataset.tblgo;if(el.dataset.pickgo)U.sel=el.dataset.pickgo;go(el.dataset.go);return;}
   if(el.hasAttribute('data-menu')){$('#sheet').classList.add('open');return;}
-  if(el.hasAttribute('data-close')){$('#sheet').classList.remove('open');return;}
+  if(el.hasAttribute('data-close')){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));return;}
   if(el.dataset.gid){U.gid=el.dataset.gid;U.showp=true;go('invitados');return;}
   if(el.hasAttribute('data-back')){U.showp=false;renderInv();return;}
   if(el.dataset.pick){U.sel=U.sel===el.dataset.pick?null:el.dataset.pick;renderMesas();return;}
@@ -444,6 +449,7 @@ document.addEventListener('click',e=>{
   if(el.dataset.gtog){const x=S.gifts.find(r=>r.id===el.dataset.gtog);x.est=x.est==='Entregado'?'Lo dará':'Entregado';save();renderPlan();return;}
   if(el.dataset.gdel){S.gifts=S.gifts.filter(r=>r.id!==el.dataset.gdel);save();renderPlan();return;}
   const a=el.dataset.act;
+  if(a==='install'){install();return;}
   if(a==='auto')auto();
   if(a==='vaciar'){S.guests.forEach(g=>g.mesa='');U.sel=null;save();renderMesas();toast('Mesas vacías');}
   if(a==='cancel'){U.sel=null;renderMesas();}
@@ -452,8 +458,29 @@ document.addEventListener('click',e=>{
   if(a==='deltbl'){const t=TB(U.tbl);S.tables=S.tables.filter(x=>x!==t);U.tbl=(S.tables[0]||{}).id;save();renderMesas();toast(t.n+' eliminada');}
   if(a==='reset'||a==='blank'){if(U.reset!==a){U.reset=a;renderCfg();return;}const c=S.cfg;S=a==='blank'?blank():seed();S.cfg=c;save();U.reset=false;U.gid=null;U.sel=null;names();renderCfg();toast(a==='blank'?'Listo: plataforma en blanco':'Datos de ejemplo restablecidos');}
 });
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.classList.remove('open');});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').classList.remove('open');if(U.sel){U.sel=null;if(U.view==='mesas')renderMesas();}}});
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.classList.remove('open');}));
+
+/* ---------- instalar la app ---------- */
+let deferredInstall=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isMobile=/android|iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('Listo: la app quedó instalada');});
+async function install(){
+  if(isStandalone()){toast('Ya estás usando la app instalada');return;}
+  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;deferredInstall=null;if(r.outcome==='accepted')toast('Instalando la app…');return;}
+  const steps=isIOS?['Abre este enlace en <b>Safari</b>.','Toca el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba).','Elige <b>Agregar a pantalla de inicio</b> y toca <b>Agregar</b>.']
+    :isMobile?['Abre este enlace en <b>Chrome</b>.','Toca el menú <b>⋮</b> arriba a la derecha.','Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.']
+    :['Abre este enlace en <b>Chrome</b> o <b>Edge</b>.','Toca el ícono de instalar en la barra de direcciones, o el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar</b>.','La app aparecerá en tu escritorio y en el menú Inicio.'];
+  $('#instBody').innerHTML=`<ol style="margin:6px 0 0;padding-left:1.3em;display:grid;gap:8px">${steps.map(s=>`<li>${s}</li>`).join('')}</ol>${GAS?'<p class="mut small" style="margin-top:12px">Desde el enlace de Google Apps Script queda como un acceso directo con los datos de tu planilla.</p>':''}`;
+  $('#sheet').classList.remove('open');$('#instSheet').classList.add('open');
+}
+if(!GAS&&'serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));if(U.sel){U.sel=null;if(U.view==='mesas')renderMesas();}}});
 document.addEventListener('dragstart',e=>{const p=e.target.closest&&e.target.closest('[data-pick]');if(p){U.sel=p.dataset.pick;e.dataTransfer.setData('text/plain',U.sel);e.dataTransfer.effectAllowed='move';}});
 document.addEventListener('dragover',e=>{if(U.sel&&e.target.closest&&e.target.closest('[data-tbl]'))e.preventDefault();});
 document.addEventListener('drop',e=>{const t=e.target.closest&&e.target.closest('[data-tbl]');if(t&&U.sel){e.preventDefault();seatSel(t.dataset.tbl);}});
