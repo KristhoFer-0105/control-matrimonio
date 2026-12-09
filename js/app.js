@@ -84,6 +84,9 @@ const KEY='boda-preview-v2';
   const logo=`<linearGradient id="gLogo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9668d6"/><stop offset="1" stop-color="#442070"/></linearGradient>
    <radialGradient id="gLogoHi" cx=".3" cy=".2" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
    <symbol id="logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="url(#gLogo)"/><rect width="512" height="512" rx="112" fill="url(#gLogoHi)"/><use href="#rings" x="56" y="104" width="400" height="300"/></symbol>
+   <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 7.5l4.6 3.8L12 4.5l4.4 6.8L21 7.5l-1.9 10H4.9z"/><rect x="4.8" y="18.6" width="14.4" height="2.4" rx="1.2"/></symbol>
+   <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="6.2" r="4"/><circle cx="17.6" cy="10.3" r="4"/><circle cx="15.4" cy="16.9" r="4"/><circle cx="8.6" cy="16.9" r="4"/><circle cx="6.4" cy="10.3" r="4"/><circle cx="12" cy="12" r="3" fill="#fff" fill-opacity=".55"/></symbol>
+   <symbol id="i-bow" viewBox="0 0 24 24"><path d="M1.5 6.5c0-.8.9-1.3 1.6-.9l7.4 4.4v4L3.1 18.4c-.7.4-1.6-.1-1.6-.9zM22.5 6.5c0-.8-.9-1.3-1.6-.9l-7.4 4.4v4l7.4 4.4c.7.4 1.6-.1 1.6-.9z"/><rect x="9.6" y="9.2" width="4.8" height="5.6" rx="1.6"/></symbol>
    <symbol id="i-dl" viewBox="0 0 24 24"><path d="M11 3.5a1 1 0 0 1 2 0v9.1l3.2-3.2a1 1 0 1 1 1.4 1.4l-4.9 4.9a1 1 0 0 1-1.4 0L6.4 10.8a1 1 0 1 1 1.4-1.4l3.2 3.2z"/><rect x="4" y="17.5" width="16" height="3" rx="1.5"/></symbol>`;
   $('#defs').innerHTML=d+pe+wr+leaf+bud+rings+seal+envB+arch+cake+gift+ic+logo;
 }
@@ -92,20 +95,20 @@ const KEY='boda-preview-v2';
 function seed(){
   const fams=[['F1','Familia Rojas Vidal','Novia','H'],['F2','Familia Muñoz Soto','Novio','H'],['F3','Abuelos Rojas','Novia'],['F4','Tíos Muñoz Lagos','Novio'],['F5','Amigas de la universidad','Novia'],['F6','Amigos del colegio','Novio'],['F7','Trabajo de Camila','Novia'],['F8','Trabajo de Tomás','Novio'],['F9','Padrinos de confirmación','Ambos'],['F10','Amigos en común','Ambos']].map(([id,n,lado,fija])=>({id,n,lado,fija:fija||''}));
   const guests=[];let k=0;
-  const add=(nom,fam,par,o={})=>{k++;const f=fams.find(x=>x.id===fam);const est=o.est||'C';guests.push({id:'g'+k,nom,fam,lado:f.lado,par,tipo:o.tipo||'Adulto',menu:o.menu||'Normal',nota:o.nota||'',est,mesa:o.mesa||'',de:o.de||'',cel:o.de?'':'+56 9 5555 '+String(1000+k*37).slice(-4),resp:est==='P'?'':`2026-11-${String(5+k%20).padStart(2,'0')}`,ts:k});return 'g'+k;};
-  add('Patricio Rojas','F1','Padre de la novia',{mesa:'H'});add('Marcela Vidal','F1','Madre de la novia',{menu:'Vegetariano',mesa:'H'});add('Ignacio Rojas','F1','Hermano de la novia',{mesa:'H'});
-  add('Jorge Muñoz','F2','Padre del novio',{mesa:'H'});add('Carmen Soto','F2','Madre del novio',{menu:'Sin gluten',nota:'Celíaca',mesa:'H'});let f=add('Felipe Muñoz','F2','Hermano del novio',{mesa:'H'});add('Daniela Araya','F2','Pareja de Felipe',{de:f,est:'P',mesa:'H'});
+  const add=(nom,fam,par,o={})=>{k++;const f=fams.find(x=>x.id===fam);const est=o.est||'C';guests.push({id:'g'+k,nom,fam,lado:f.lado,par,rol:o.rol||'',tipo:o.tipo||'Adulto',menu:o.menu||'Normal',nota:o.nota||'',est,mesa:o.mesa||'',de:o.de||'',cel:o.de?'':'+56 9 5555 '+String(1000+k*37).slice(-4),resp:est==='P'?'':`2026-11-${String(5+k%20).padStart(2,'0')}`,ts:k});return 'g'+k;};
+  add('Patricio Rojas','F1','Padre de la novia',{mesa:'H',rol:'directa'});add('Marcela Vidal','F1','Madre de la novia',{menu:'Vegetariano',mesa:'H',rol:'directa'});add('Ignacio Rojas','F1','Hermano de la novia',{mesa:'H',rol:'directa'});
+  add('Jorge Muñoz','F2','Padre del novio',{mesa:'H',rol:'directa'});add('Carmen Soto','F2','Madre del novio',{menu:'Sin gluten',nota:'Celíaca',mesa:'H',rol:'directa'});let f=add('Felipe Muñoz','F2','Hermano del novio',{mesa:'H',rol:'directa'});add('Daniela Araya','F2','Pareja de Felipe',{de:f,est:'P',mesa:'H'});
   add('Hernán Rojas','F3','Abuelo de la novia',{nota:'Usa silla de ruedas, dejar pasillo libre',mesa:'1'});add('Gladys Pino','F3','Abuela de la novia',{menu:'Sin gluten',mesa:'1'});
   add('Luis Muñoz','F4','Tío del novio',{mesa:'2'});add('Verónica Lagos','F4','Tía del novio',{mesa:'2'});add('Matías Muñoz','F4','Primo del novio, 8 años',{tipo:'Niño',menu:'Infantil',mesa:'2'});
-  add('Valentina Herrera','F5','Amiga, madrina de anillos',{menu:'Vegano',mesa:'3'});add('Javiera Castro','F5','Amiga de la novia',{mesa:'3'});f=add('Constanza Díaz','F5','Amiga de la novia',{est:'P',mesa:'3'});add('Rodrigo Pérez','F5','Pareja de Constanza',{de:f,est:'P',mesa:'3'});add('Antonia Reyes','F5','Amiga de la novia',{est:'R',nota:'Vive en Madrid, no alcanza a viajar'});
-  f=add('Diego Contreras','F6','Amigo, padrino de matrimonio',{mesa:'4'});add('Catalina Ortiz','F6','Pareja de Diego',{de:f,mesa:'4'});add('Sebastián Morales','F6','Amigo del novio',{mesa:'4'});f=add('Nicolás Silva','F6','Amigo del novio',{est:'P',mesa:'4'});add('','F6','Acompañante',{de:f,est:'P',mesa:'4'});
+  add('Valentina Herrera','F5','Amiga, madrina de anillos',{menu:'Vegano',mesa:'3',rol:'dama'});add('Javiera Castro','F5','Amiga de la novia',{mesa:'3',rol:'dama'});f=add('Constanza Díaz','F5','Amiga de la novia',{est:'P',mesa:'3'});add('Rodrigo Pérez','F5','Pareja de Constanza',{de:f,est:'P',mesa:'3'});add('Antonia Reyes','F5','Amiga de la novia',{est:'R',nota:'Vive en Madrid, no alcanza a viajar'});
+  f=add('Diego Contreras','F6','Amigo, padrino de matrimonio',{mesa:'4',rol:'caballero'});add('Catalina Ortiz','F6','Pareja de Diego',{de:f,mesa:'4'});add('Sebastián Morales','F6','Amigo del novio',{mesa:'4',rol:'caballero'});f=add('Nicolás Silva','F6','Amigo del novio',{est:'P',mesa:'4'});add('','F6','Acompañante',{de:f,est:'P',mesa:'4'});
   add('Francisca Núñez','F7','Compañera de trabajo');f=add('Paula Espinoza','F7','Compañera de trabajo',{menu:'Vegetariano',est:'P'});add('','F7','Acompañante',{de:f,est:'P'});add('Andrés Tapia','F7','Jefe de Camila');
   add('Cristóbal Vega','F8','Compañero de trabajo');add('Macarena Guzmán','F8','Compañera de trabajo');add('Pablo Gutiérrez','F8','Compañero de trabajo',{est:'R'});
   add('Rosa Fuentealba','F9','Madrina de ambos',{mesa:'1'});add('Héctor Riquelme','F9','Padrino de ambos',{menu:'Sin gluten',mesa:'1'});
   add('Josefa Lagos','F10','Amiga de ambos');add('Benjamín Soto','F10','Amigo de ambos',{est:'P'});
-  return {v:2,seq:k,boda:{novia:'Camila',novio:'Tomás',fecha:'2027-03-13',hora:'17:00',lugar:'Casona Los Aromos, Pirque'},fams,guests,
+  return {v:2,seq:k,boda:{novia:'Camila',novio:'Tomás',fecha:'2027-03-13',hora:'17:00',lugar:'Casona Los Aromos, Pirque',ofic:'Carolina Méndez',ofTipo:'Oficial del Registro Civil',ofCel:'+56 9 5555 4321'},fams,guests,
     tables:[['H','Mesa de honor'],['1','Mesa 1'],['2','Mesa 2'],['3','Mesa 3'],['4','Mesa 4'],['5','Mesa 5']].map(([id,n])=>({id,n,cap:10})),tseq:5,defCap:10,
-    prov:[['lugar','Lugar del evento','Casona Los Aromos',2800000,1400000],['banq','Banquetería','Banquetería Sabores del Valle',5600000,2000000],['deco','Decoración','Flores de Lavanda',1200000,600000],['dj','DJ','DJ Matías Ruiz',650000,200000],['anim','Animador','',0,0],['foto','Fotografía','Luz de Tarde Fotografía',1100000,550000]].map(([k,l,prov,costo,pag])=>({k,l,prov,costo,pag})),
+    prov:[['lugar','Lugar del evento','Casona Los Aromos',2800000,1400000],['banq','Banquetería','Banquetería Sabores del Valle',5600000,2000000],['deco','Decoración','Flores de Lavanda',1200000,600000],['dj','DJ','DJ Matías Ruiz',650000,200000],['anim','Animador','',0,0],['foto','Fotografía','Luz de Tarde Fotografía',1100000,550000],['cere','Ceremonia (quien los casa)','Registro Civil',0,0]].map(([k,l,prov,costo,pag])=>({k,l,prov,costo,pag})),
     gifts:[{id:'r1',g:'g4',tipo:'Dinero',est:'Entregado',monto:300000,desc:''},{id:'r2',g:'g13',tipo:'Objeto',est:'Lo dará',monto:0,desc:'Juego de copas de cristal'},{id:'r3',g:'g26',tipo:'Dinero',est:'Lo dará',monto:100000,desc:''},{id:'r4',g:'g30',tipo:'Objeto',est:'Entregado',monto:0,desc:'Batidora'}],rseq:4,
     cfg:{fs:'m',pal:'morado',mode:'system',motion:'on',dens:'c'}};
 }
@@ -120,20 +123,90 @@ function blank(){
     tables:[{id:'H',n:'Mesa de honor',cap:10},{id:'1',n:'Mesa 1',cap:10}],tseq:1,defCap:10,
     prov:s.prov.map(x=>({k:x.k,l:x.l,prov:'',costo:0,pag:0})),gifts:[],rseq:0,cfg:loadCfg()};
 }
-let S=null,saveT=null,saving=false;
+/* Sincronización: ambas versiones (Apps Script y GitHub) leen y escriben la misma planilla.
+   Solo se envían los registros que cambiaron, así dos personas pueden editar a la vez. */
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const TABS={fams:'id',guests:'id',tables:'id',prov:'k',gifts:'id'};
+const EMPTY=()=>({v:2,boda:{},meta:{},fams:[],guests:[],tables:[],prov:[],gifts:[]});
+const CONNKEY='boda-conexion',CACHEKEY='boda-cache';
+let CONN={};try{CONN=JSON.parse(localStorage.getItem(CONNKEY))||{};}catch(e){}
+const REMOTE=()=>!!(GAS||CONN.u)&&!!CONN.k;
+function migrate(s){
+  s.boda=Object.assign({novia:'Novia',novio:'Novio',fecha:'',hora:'',lugar:'',ofic:'',ofTipo:'',ofCel:''},s.boda||{});
+  s.meta=Object.assign({defCap:s.defCap||10},s.meta||{});s.defCap=s.meta.defCap;
+  ['fams','guests','tables','prov','gifts'].forEach(t=>{s[t]=s[t]||[];});
+  s.guests.forEach(g=>{if(g.rol==null)g.rol='';});
+  if(!s.prov.some(p=>p.k==='cere'))s.prov.push({k:'cere',l:'Ceremonia (quien los casa)',prov:'',costo:0,pag:0});
+  return s;
+}
+const cs=o=>JSON.stringify(o,Object.keys(o).sort());
+function diff(a,b){
+  const ops=[];a=a||EMPTY();
+  for(const [t,key] of Object.entries(TABS)){
+    const A=new Map((a[t]||[]).map(r=>[r[key],cs(r)])),B=new Set();
+    for(const r of b[t]||[]){B.add(r[key]);if(A.get(r[key])!==cs(r))ops.push({t,put:r});}
+    for(const k of A.keys())if(!B.has(k))ops.push({t,del:k});
+  }
+  const bo={};for(const k in b.boda)if(((a.boda||{})[k]||'')!==(b.boda[k]||''))bo[k]=b.boda[k];
+  if(Object.keys(bo).length)ops.push({t:'boda',v:bo});
+  const dc=b.defCap!=null?b.defCap:(b.meta||{}).defCap;if(dc!=null&&(a.meta||{}).defCap!==dc)ops.push({t:'meta',v:{defCap:dc}});
+  return ops;
+}
+function applyOps(d,ops){
+  for(const o of ops){
+    if(o.t==='boda'){d.boda=Object.assign(d.boda||{},o.v);continue;}
+    if(o.t==='meta'){d.meta=Object.assign(d.meta||{},o.v);continue;}
+    const key=TABS[o.t],arr=d[o.t]=d[o.t]||[];
+    if(o.del!=null){const i=arr.findIndex(r=>r[key]===o.del);if(i>=0)arr.splice(i,1);}
+    else{const i=arr.findIndex(r=>r[key]===o.put[key]);if(i>=0)arr[i]=o.put;else arr.push(o.put);}
+  }
+  return d;
+}
+function remote(accion,extra){
+  const req=Object.assign({k:CONN.k,accion},extra||{});
+  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(t=>{const r=JSON.parse(t);r.ok?res(r.data):rej(r);}).withFailureHandler(e=>rej({error:'red',message:(e&&e.message)||String(e)})).rpc(JSON.stringify(req)));
+  return fetch(CONN.u,{method:'POST',body:JSON.stringify(req)}).then(r=>r.json()).then(r=>{if(!r.ok)throw r;return r.data;},e=>{throw e&&e.error?e:{error:'red',message:String(e)};});
+}
+let S=null,base=null,saveT=null,inflight=false,needRender=false;
 function setSync(t,cls){const el=$('#sync');if(el){el.textContent=t;el.className='sync '+(cls||'');}}
+const syncOk=()=>setSync(REMOTE()?'Sincronizado con Google Sheets':'Guardado solo en este dispositivo',REMOTE()?'ok':'');
+function cache(){try{localStorage.setItem(REMOTE()?CACHEKEY:KEY,JSON.stringify(REMOTE()?{S,base}:S));}catch(e){}}
 function save(){
   try{localStorage.setItem(CFGKEY,JSON.stringify(S.cfg));}catch(e){}
-  if(!GAS){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}return;}
-  setSync('Guardando…','w');clearTimeout(saveT);
-  saveT=setTimeout(()=>{
-    saveT=null;saving=true;const data=Object.assign({},S);delete data.cfg;
-    google.script.run
-      .withSuccessHandler(()=>{saving=false;if(!saveT)setSync('Guardado en Google Sheets','ok');})
-      .withFailureHandler(e=>{saving=false;setSync('No se pudo guardar. Revisa tu conexión.','bad');toast('No se pudo guardar: '+((e&&e.message)||e));})
-      .guardar(JSON.stringify(data));
-  },700);
+  S.meta=S.meta||{};S.meta.defCap=S.defCap;cache();
+  if(!REMOTE())return;
+  setSync('Guardando…','w');clearTimeout(saveT);saveT=setTimeout(flush,600);
 }
+async function flush(){
+  saveT=null;if(inflight)return;
+  const ops=diff(base,S);if(!ops.length){syncOk();return;}
+  inflight=true;const sent=clone(S);
+  try{
+    const data=migrate(await remote('aplicar',{ops}));
+    const pend=diff(sent,S),merged=applyOps(clone(data),pend);merged.cfg=S.cfg;
+    const others=diff(migrate(applyOps(clone(base||EMPTY()),ops)),data).length>0;
+    base=data;S=migrate(merged);cache();syncOk();
+    if(others)softRender();
+  }catch(e){
+    if(e&&e.error==='clave'){CONN.k='';saveConn();lock('La clave cambió. Escríbela de nuevo.');}
+    else setSync('Sin conexión: los cambios se guardarán al volver internet.','bad');
+  }finally{inflight=false;if(!saveT&&diff(base,S).length&&!document.hidden)saveT=setTimeout(flush,1500);}
+}
+async function pull(){
+  if(!REMOTE()||inflight||saveT||!S)return;
+  if(diff(base,S).length){flush();return;}
+  try{const data=migrate(await remote('cargar')||EMPTY());if(diff(base,data).length){base=data;const c=S.cfg;S=clone(data);S.cfg=c;S.defCap=S.meta.defCap;cache();softRender();}syncOk();}
+  catch(e){if(e&&e.error==='clave'){CONN.k='';saveConn();lock('La clave cambió. Escríbela de nuevo.');}else setSync('Sin conexión','bad');}
+}
+function softRender(){
+  const a=document.activeElement;
+  if(a&&a.closest&&a.closest('main')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='radio'){needRender=true;return;}
+  needRender=false;names();VIEWS[U.view]();
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(needRender)softRender();},300));
+setInterval(()=>{if(!document.hidden)pull();},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 const U={view:'panel',tbl:'H',gid:null,sel:null,q:'',flt:'',ptab:'prov',showp:false,reset:false,ilado:'Novia',ifam:''};
 
 /* ---------- utilidades ---------- */
@@ -144,7 +217,9 @@ const nm=g=>g.nom||('Acompañante de '+((G(g.de)||{}).nom||''));
 const col=l=>l==='Novia'?'var(--novia)':l==='Novio'?'var(--novio)':'var(--acc)';
 const ladoTxt=l=>l==='Novia'?'Novia · '+S.boda.novia:l==='Novio'?'Novio · '+S.boda.novio:'Ambos';
 const ini=s=>(s||'+').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'+';
-const mono=(g,cls)=>`<span class="${cls||'mono'}" style="background:linear-gradient(140deg,${col(g.lado)},color-mix(in srgb,${col(g.lado)} 55%,#2a1840))">${esc(g.nom?ini(g.nom):'+1')}</span>`;
+const ROL={directa:{l:'Familia directa',c:'var(--acc)',i:'i-crown'},dama:{l:'Dama de honor',c:'var(--novia)',i:'i-flower'},caballero:{l:'Caballero de honor',c:'var(--novio)',i:'i-bow'}};
+const badge=(g,m)=>{const r=ROL[g.rol];if(!r)return'';const sv=`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${r.i}"/></svg>`;return m==='i'?`<span class="rbi" style="--rc:${r.c}" title="${r.l}">${sv}</span>`:`<span class="rb${m?' big':''}" style="--rc:${r.c}">${sv}${r.l}</span>`;};
+const mono=(g,cls)=>`<span class="${cls||'mono'}${ROL[g.rol]?' rr':''}" style="--rc:${ROL[g.rol]?ROL[g.rol].c:'transparent'};background:linear-gradient(140deg,${col(g.lado)},color-mix(in srgb,${col(g.lado)} 55%,#2a1840))">${esc(g.nom?ini(g.nom):'+1')}</span>`;
 const waNum=c=>(c||'').replace(/\D/g,'');
 const waA=(cel,txt)=>cel?`<a class="wa" href="https://wa.me/${waNum(cel)}${txt?'?text='+encodeURIComponent(txt):''}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>${esc(cel)}</a>`:'<span class="mut">Sin celular</span>';
 const at=t=>S.guests.filter(g=>g.mesa===t.id&&act(g)).sort((a,b)=>a.fam.localeCompare(b.fam)||a.ts-b.ts);
@@ -177,7 +252,7 @@ function renderPanel(){
   $('#v-panel').innerHTML=`
   <div class="hero"><div class="art"><svg viewBox="0 0 360 330" preserveAspectRatio="xMidYMax meet"><use href="#arch"/></svg></div>
    <div class="txt"><p class="mut">Nos casamos</p><div class="names">${esc(b.novia)} <i>&amp;</i> ${esc(b.novio)}</div>
-    <p class="cap">${esc(fdate(b.fecha))} · ${esc(b.hora)}</p><p class="mut">${esc(b.lugar)}</p>
+    <p class="cap">${esc(fdate(b.fecha))} · ${esc(b.hora)}</p><p class="mut">${esc(b.lugar)}</p>${b.ofic||b.ofTipo?`<p class="mut small" style="margin-top:4px">Los casa: <b>${esc(b.ofic||'por definir')}</b>${b.ofTipo?' · '+esc(b.ofTipo):''}</p>`:''}
     <div class="cd" aria-label="Cuenta regresiva"><div><b id="cdD">0</b><span>días</span></div><div><b id="cdH">0</b><span>horas</span></div><div><b id="cdM">0</b><span>minutos</span></div><div><b id="cdS">0</b><span>segundos</span></div></div></div></div>
   <div class="kpis">
    <div class="card kpi"><b>${st.v.length}</b><span>invitados (sin contar los que no asisten)</span></div>
@@ -192,6 +267,10 @@ function renderPanel(){
    <div class="card"><h2>Costos</h2><div class="tot"><div><b>${fmt(st.pag)}</b><span class="mut small">pagado</span></div><div><b>${fmt(st.cost-st.pag)}</b><span class="mut small">por pagar</span></div></div>
     <div style="margin-top:10px">${S.prov.map(x=>`<div class="row"><span>${esc(x.l)}</span><div class="meter"><i style="width:${x.costo?Math.min(100,x.pag/x.costo*100):0}%;background:var(--p)"></i></div><em>${x.costo?fmt(x.costo):'<span class="mut">sin definir</span>'}</em></div>`).join('')}</div></div>
   </div>
+  <div class="card sec"><h2>Cortejo y familia directa</h2><div class="grid2" style="margin-top:12px;gap:14px">
+   ${Object.entries(ROL).map(([k,r])=>{const L=S.guests.filter(g=>g.rol===k);return `<div><p style="display:flex;align-items:center;gap:8px;font-weight:700;color:${r.c}"><span class="rbi" style="--rc:${r.c}"><svg viewBox="0 0 24 24"><use href="#${r.i}"/></svg></span>${k==='directa'?'Familia directa':k==='dama'?'Damas de honor':'Caballeros de honor'} <span class="mut small">(${L.length})</span></p><div class="cortejo" style="margin-top:8px">${L.map(g=>`<button class="btn gh sm" data-gid="${g.id}">${esc(nm(g))}</button>`).join('')||'<span class="mut small">Nadie aún. Márcalo en Ingreso o en Invitados.</span>'}</div></div>`;}).join('')}
+   <div><p style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--p)"><span class="rbi" style="--rc:var(--p)"><svg viewBox="0 0 24 24"><use href="#i-plan"/></svg></span>Quién los casa</p><p style="margin-top:8px">${b.ofic?`<b>${esc(b.ofic)}</b>${b.ofTipo?' · '+esc(b.ofTipo):''}<br>${b.ofCel?waA(b.ofCel):''}`:`<button class="btn gh sm" data-go="plan">Definir en Planificación</button>`}</p></div>
+  </div></div>
   <div class="sec"><h2>Cómo van los módulos</h2><div class="mods">
    <button class="card mod" data-go="ingreso"><span class="ic">${icon('i-env')}</span><b>Ingreso</b><b class="big">${S.guests.length}</b><span class="mut small">personas en ${S.fams.length} grupos · ${S.guests.filter(g=>g.de).length} acompañantes</span><span class="small">Último: ${esc(lastG?nm(lastG):'—')}</span></button>
    <button class="card mod" data-go="mesas"><span class="ic">${icon('i-tbl')}</span><b>Mesas</b><b class="big">${seated} de ${st.v.length}</b><div class="meter"><i style="width:${st.v.length?seated/st.v.length*100:0}%;background:var(--p)"></i></div><span class="mut small">sentados · ${full} de ${S.tables.length} mesas llenas</span></button>
@@ -243,11 +322,11 @@ $('#fIn').addEventListener('submit',e=>{
   const err=nom.length<3?'Escribe el nombre y apellido.':!U.ifam?'Elige su familia o grupo, o crea uno nuevo.':U.ifam==='new'&&!f.famn.value.trim()?'Escribe el nombre del nuevo grupo.':cel&&cel.length!==9?'El celular debe tener 9 dígitos (ej.: 9 1234 5678).':'';
   if(err){$('#inErr').textContent=err;return;}
   let fid=U.ifam;
-  if(fid==='new'){fid='F'+(S.fams.length+1)+'n'+Date.now()%1000;S.fams.push({id:fid,n:f.famn.value.trim(),lado:U.ilado,fija:''});}
-  const id='g'+(++S.seq);
+  if(fid==='new'){fid=uid('F');S.fams.push({id:fid,n:f.famn.value.trim(),lado:U.ilado,fija:''});}
+  const id=uid('g'),now=Date.now(),rol=f.rol.value;
   const fmtCel=cel?`+56 ${cel[0]} ${cel.slice(1,5)} ${cel.slice(5)}`:'';
-  S.guests.push({id,nom,fam:fid,lado:U.ilado,par:f.par.value.trim()||'Invitado',tipo:f.tipo.value,menu:f.menu.value,nota:f.nota.value.trim(),est:'P',mesa:'',de:'',cel:fmtCel,resp:'',ts:S.seq});
-  if(f.ac.checked){const a='g'+(++S.seq);S.guests.push({id:a,nom:f.acn.value.trim(),fam:fid,lado:U.ilado,par:'Acompañante de '+nom,tipo:'Adulto',menu:'Normal',nota:'',est:'P',mesa:'',de:id,cel:'',resp:'',ts:S.seq});}
+  S.guests.push({id,nom,fam:fid,lado:U.ilado,par:f.par.value.trim()||(ROL[rol]?ROL[rol].l:'Invitado'),rol,tipo:f.tipo.value,menu:f.menu.value,nota:f.nota.value.trim(),est:'P',mesa:'',de:'',cel:fmtCel,resp:'',ts:now});
+  if(f.ac.checked){S.guests.push({id:uid('g'),nom:f.acn.value.trim(),fam:fid,lado:U.ilado,par:'Acompañante de '+nom,rol:'',tipo:'Adulto',menu:'Normal',nota:'',est:'P',mesa:'',de:id,cel:'',resp:'',ts:now+1});}
   const env=$('#env');env.classList.add('sealed');
   toast(`Invitación sellada: ${nom}${f.ac.checked?' y acompañante':''} en ${FAM(fid).n}`);
   setTimeout(()=>{env.classList.remove('sealed');f.reset();U.ifam=fid;renderIngreso();f.nom.focus();},1900);
@@ -313,29 +392,30 @@ function auto(){
 
 /* ---------- 4. invitados ---------- */
 function renderInv(){
-  const q=U.q.toLowerCase(),list=S.guests.filter(g=>(!U.flt||g.est===U.flt)&&(!q||(nm(g)+' '+FAM(g.fam).n+' '+g.cel).toLowerCase().includes(q))).sort((a,b)=>nm(a).localeCompare(nm(b)));
+  const q=U.q.toLowerCase(),list=S.guests.filter(g=>(!U.flt||(U.flt==='X'?!!ROL[g.rol]:g.est===U.flt))&&(!q||(nm(g)+' '+FAM(g.fam).n+' '+g.cel).toLowerCase().includes(q))).sort((a,b)=>nm(a).localeCompare(nm(b)));
   if(!S.guests.length){$('#v-invitados').innerHTML='<div class="vh"><div><h1>Invitados</h1><p class="mut">Aún no hay invitados. Agrégalos en Ingreso.</p></div></div><button class="btn" data-go="ingreso">Ir a Ingreso</button>';return;}
   if(!U.gid||!G(U.gid))U.gid=(list[0]||S.guests[0]).id;
   const g=G(U.gid),f=FAM(g.fam),t=TB(g.mesa),tit=g.de?G(g.de):null,comp=S.guests.filter(x=>x.de===g.id),others=S.guests.filter(x=>x.fam===g.fam&&x.id!==g.id);
-  const cnt=k=>S.guests.filter(x=>!k||x.est===k).length;
+  const cnt=k=>S.guests.filter(x=>!k||(k==='X'?!!ROL[x.rol]:x.est===k)).length;
   const cel=g.cel||(tit&&tit.cel)||'';
   const msg=`Hola ${g.nom?g.nom.split(' ')[0]:''}! Te escribimos ${S.boda.novia} y ${S.boda.novio}. ¿Nos confirmas tu asistencia a nuestro matrimonio el ${short(S.boda.fecha)}?`;
   $('#v-invitados').innerHTML=`
   <div class="vh"><div><h1>Invitados</h1><p class="mut">La hoja de vida de cada persona, su mesa y su confirmación.</p></div></div>
   <div class="ilay${U.showp?' showp':''}">
    <div class="card ilist"><input type="search" id="iq" placeholder="Buscar nombre, familia o celular" aria-label="Buscar invitado" value="${esc(U.q)}">
-    <div class="seg" style="margin-top:10px">${[['','Todos'],['C','Confirmados'],['P','Pendientes'],['R','No asisten']].map(([k,l])=>`<label class="opt"><input type="radio" name="flt" value="${k}"${U.flt===k?' checked':''}><span style="min-height:36px;padding:0 12px;font-size:.85rem">${l} <span class="num">${cnt(k)}</span></span></label>`).join('')}</div>
-    <div class="scrl">${list.map(x=>`<button class="gi" data-gid="${x.id}" aria-current="${x.id===g.id}">${mono(x)}<span class="t"><b>${esc(nm(x))}</b><span>${esc(FAM(x.fam).n)}${x.mesa&&TB(x.mesa)?' · '+esc(TB(x.mesa).n):''}</span></span><i class="dot" style="background:var(--${x.est==='C'?'ok':x.est==='P'?'warn':'mut'})" title="${x.est}"></i></button>`).join('')||'<p class="mut">Nadie coincide.</p>'}</div></div>
+    <div class="seg" style="margin-top:10px">${[['','Todos'],['C','Confirmados'],['P','Pendientes'],['R','No asisten'],['X','Cortejo y familia']].map(([k,l])=>`<label class="opt"><input type="radio" name="flt" value="${k}"${U.flt===k?' checked':''}><span style="min-height:36px;padding:0 12px;font-size:.85rem">${l} <span class="num">${cnt(k)}</span></span></label>`).join('')}</div>
+    <div class="scrl">${list.map(x=>`<button class="gi" data-gid="${x.id}" aria-current="${x.id===g.id}">${mono(x)}<span class="t"><b>${esc(nm(x))}${badge(x,'i')}</b><span>${ROL[x.rol]?`<span style="color:${ROL[x.rol].c};font-weight:700">${ROL[x.rol].l}</span> · `:''}${esc(FAM(x.fam).n)}${x.mesa&&TB(x.mesa)?' · '+esc(TB(x.mesa).n):''}</span></span><i class="dot" style="background:var(--${x.est==='C'?'ok':x.est==='P'?'warn':'mut'})" title="${x.est}"></i></button>`).join('')||'<p class="mut">Nadie coincide.</p>'}</div></div>
    <article class="card prof">
     <div class="ph"><svg class="deco" viewBox="0 0 170 130" aria-hidden="true"><use href="#leaf" x="60" y="20" width="60" height="34" transform="rotate(-30 90 37)"/><use href="#leaf" x="100" y="60" width="56" height="32" transform="rotate(40 128 76)"/><use href="#peony" x="88" y="18" width="62" height="62"/><use href="#wrose" x="60" y="56" width="44" height="44"/><use href="#bud" x="130" y="80" width="22" height="22"/></svg>
      <div style="width:100%"><button class="btn gh sm back" data-back>← Volver a la lista</button></div>
-     ${mono(g,'bigmono')}<div style="flex:1 1 200px"><h2>${esc(nm(g))}</h2><p class="mut">${esc(g.par)}</p>
+     ${mono(g,'bigmono')}<div style="flex:1 1 200px">${ROL[g.rol]?`<div style="margin-bottom:6px">${badge(g,1)}</div>`:''}<h2>${esc(nm(g))}</h2><p class="mut">${esc(g.par)}</p>
       <div class="seg" style="margin-top:8px;gap:6px"><span class="pill" style="color:${col(g.lado)}"><i class="dot" style="background:${col(g.lado)}"></i>${esc(ladoTxt(g.lado))}</span><span class="pill">${esc(f.n)}</span><span class="pill">${esc(g.tipo)}</span></div></div></div>
     <div class="pb">
      <div><h3>Antecedentes</h3><dl>
       <dt>Celular</dt><dd>${g.cel?waA(g.cel):tit?`<span class="mut">Se contacta por ${esc(tit.nom)}</span><br>${waA(tit.cel)}`:'<span class="mut">Sin celular</span>'}</dd>
       <dt>Familia</dt><dd>${esc(f.n)}</dd>
       <dt>Relación</dt><dd>${esc(g.par)}</dd>
+      <dt>Distinción</dt><dd><div class="seg" style="gap:6px">${[['','Ninguna'],['directa','Familia directa'],['dama','Dama de honor'],['caballero','Caballero de honor']].map(([v,l])=>`<label class="opt"><input type="radio" name="rolp" value="${v}"${(g.rol||'')===v?' checked':''}><span style="min-height:34px;padding:0 10px;font-size:.82rem">${l}</span></label>`).join('')}</div></dd>
       <dt>Menú</dt><dd>${esc(g.menu)}</dd>
       <dt>Notas</dt><dd>${esc(g.nota||'—')}</dd>
       <dt>Acompañante</dt><dd>${tit?`Es acompañante de <button class="btn gh sm" data-gid="${tit.id}">${esc(tit.nom)}</button><br><span class="mut small">Asiste solo si ${esc(tit.nom.split(' ')[0])} asiste.</span>`:comp.length?comp.map(c=>`<button class="btn gh sm" data-gid="${c.id}">${esc(nm(c))}</button>`).join(' '):'Viene sin acompañante'}</dd>
@@ -368,6 +448,12 @@ function renderPlan(){
    <div><label class="fl" for="bF">Fecha</label><input id="bF" type="date" data-b="fecha" value="${esc(b.fecha)}"></div>
    <div><label class="fl" for="bH">Hora</label><input id="bH" type="time" data-b="hora" value="${esc(b.hora)}"></div>
    <div style="grid-column:1/-1"><label class="fl" for="bL">Lugar y dirección</label><input id="bL" data-b="lugar" value="${esc(b.lugar)}"></div></div></div>
+  <div class="card" style="margin-top:var(--gap)"><h2>Quién los casa</h2><div class="ev">
+   <div><label class="fl" for="bOT">Tipo de ceremonia</label><select id="bOT" data-b="ofTipo">${['','Oficial del Registro Civil','Sacerdote','Pastor o pastora','Rabino','Celebrante','Familiar o amigo','Otro'].map(o=>`<option value="${o}"${(b.ofTipo||'')===o?' selected':''}>${o||'Elegir…'}</option>`).join('')}</select></div>
+   <div><label class="fl" for="bO">Nombre</label><input id="bO" data-b="ofic" value="${esc(b.ofic)}" placeholder="Nombre de quien los casa"></div>
+   <div><label class="fl" for="bOC">Celular</label><input id="bOC" data-b="ofCel" inputmode="tel" value="${esc(b.ofCel)}" placeholder="+56 9 1234 5678"></div>
+   <div id="bOW" style="align-self:end">${b.ofCel?waA(b.ofCel):''}</div></div>
+   <p class="mut small" style="margin-top:10px">El costo de la ceremonia está en la tarjeta “Ceremonia” de los proveedores.</p></div>
   <div class="provs">${S.prov.map((x,i)=>`<div class="card prov"><div class="top"><h3>${esc(x.l)}</h3><span class="pill ${x.prov?(x.pag>=x.costo&&x.costo?'C':'P'):'R'}" id="ps${i}">${x.prov?(x.costo&&x.pag>=x.costo?'Pagado':'Reservado'):'Sin definir'}</span></div>
     <label class="fl" for="pv${i}">${x.k==='lugar'?'Nombre del lugar':'Proveedor, de dónde es'}</label><input id="pv${i}" data-p="${i}" data-f="prov" value="${esc(x.prov)}" placeholder="Ej.: nombre y comuna">
     <div class="two"><div><label class="fl" for="pc${i}">Costo</label><div class="money"><span>$</span><input id="pc${i}" data-p="${i}" data-f="costo" inputmode="numeric" value="${x.costo||''}"></div></div>
@@ -385,11 +471,12 @@ function renderPlan(){
    <button class="pill ${x.est==='Entregado'?'C':'P'}" style="border:0;cursor:pointer;min-height:36px" data-gtog="${x.id}">${x.est==='Entregado'?'Ya lo dio':'Lo dará'}</button><button class="btn gh sm" data-gdel="${x.id}">Quitar</button></div>`;}).join('')||'<p class="mut">Aún no hay regalos registrados.</p>'}</div>`}`;
   const gf=$('#gF');if(gf)gf.onsubmit=e=>{e.preventDefault();if(!gf.g.value){toast('Primero ingresa invitados.');return;}const tipo=gf.tipo.value,d=gf.d.value.trim(),m=+d.replace(/\D/g,'');
     if(tipo==='Dinero'&&!m){toast('Escribe el monto en números.');return;}if(tipo==='Objeto'&&!d){toast('Escribe qué regalo es.');return;}
-    S.gifts.push({id:'r'+(++S.rseq),g:gf.g.value,tipo,est:gf.est.value,monto:tipo==='Dinero'?m:0,desc:tipo==='Objeto'?d:''});save();renderPlan();toast('Regalo registrado');};
+    S.gifts.push({id:uid('r'),g:gf.g.value,tipo,est:gf.est.value,monto:tipo==='Dinero'?m:0,desc:tipo==='Objeto'?d:''});save();renderPlan();toast('Regalo registrado');};
 }
 document.addEventListener('input',e=>{
   const el=e.target;
-  if(el.dataset.b){S.boda[el.dataset.b]=el.value;$('#bName').textContent=`${S.boda.novia} & ${S.boda.novio}`;save();}
+  if(el.dataset.b){S.boda[el.dataset.b]=el.value;$('#bName').textContent=`${S.boda.novia} & ${S.boda.novio}`;if(el.dataset.b==='ofCel'){const w=$('#bOW');if(w)w.innerHTML=waNum(el.value).length>=8?waA(el.value):'';}save();}
+  if(el.name==='rolp'){const g=G(U.gid);g.rol=el.value;save();renderInv();toast(nm(g)+': '+(ROL[g.rol]?ROL[g.rol].l:'sin distinción'));}
   if(el.dataset.p){const i=+el.dataset.p,x=S.prov[i];x[el.dataset.f]=el.dataset.f==='prov'?el.value:+el.value.replace(/\D/g,'')||0;
     const {c,p}=totals();$('#tC').textContent=fmt(c);$('#tP').textContent=fmt(p);$('#tR').textContent=fmt(c-p);
     $('#pm'+i).style.width=(x.costo?Math.min(100,x.pag/x.costo*100):0)+'%';const ps=$('#ps'+i);ps.className='pill '+(x.prov?(x.costo&&x.pag>=x.costo?'C':'P'):'R');ps.textContent=x.prov?(x.costo&&x.pag>=x.costo?'Pagado':'Reservado'):'Sin definir';save();}
@@ -407,13 +494,17 @@ function renderCfg(){
   const pals=[['morado','Morado','#6b3fa0','#c9a8ef'],['rosa','Rosa empolvado','#a8466f','#f1b9cf'],['salvia','Salvia','#4b6f59','#b5d3bf'],['noche','Azul noche','#34478f','#b2bff2']];
   $('#v-ajustes').innerHTML=`<div class="vh"><div><h1>Ajustes de pantalla</h1><p class="mut">Cómo se ve la plataforma en este dispositivo.</p></div></div>
   <div class="cfg">
-   <div class="card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><svg viewBox="0 0 512 512" style="width:72px;height:72px;flex:none"><use href="#logo"/></svg><div style="flex:1 1 220px"><h3>Instalar la app</h3><p class="mut small" style="margin-top:4px">${isStandalone()?'Ya la estás usando instalada.':'Descárgala a tu celular o computador: queda con su ícono de anillos y se abre como una app.'}</p></div>${isStandalone()?'':'<button class="btn" data-act="install"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:currentColor"><use href="#i-dl"/></svg>Instalar</button>'}</div>
+   ${canInstall()?`<div class="card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><svg viewBox="0 0 512 512" style="width:72px;height:72px;flex:none"><use href="#logo"/></svg><div style="flex:1 1 220px"><h3>Instalar la app</h3><p class="mut small" style="margin-top:4px">Descárgala a tu celular o computador: queda con su ícono de anillos y se abre como una app.</p></div><button class="btn" data-act="install"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:currentColor"><use href="#i-dl"/></svg>Instalar</button></div>`:''}
+   <div class="card"><h3>Datos compartidos</h3>${REMOTE()?`<p class="small" style="margin:6px 0 12px"><b style="color:var(--ok)">Conectado con Google Sheets.</b> Lo que guardas aquí lo ve tu pareja en unos segundos, desde el enlace de Apps Script o desde la app instalada.</p>
+     ${GAS?`<div class="seg"><button class="btn" data-act="sharelink">Copiar enlace para la app instalada</button><button class="btn gh" data-act="desconectar">Cerrar sesión en este dispositivo</button></div><p class="mut small" style="margin-top:10px">Abre ese enlace en el celular: conecta la app instalada con esta misma planilla (pedirá la clave).</p>`
+     :`<div class="seg"><button class="btn gh" data-act="desconectar">Desconectar</button></div>`}`
+    :`<p class="mut small" style="margin:6px 0 12px">Ahora los datos se guardan solo en este dispositivo. Conéctala con tu planilla de Google Sheets para que tú y tu pareja vean lo mismo.</p><button class="btn" data-act="conectar">Conectar con Google Sheets</button>`}</div>
    <div class="card"><h3>Tamaño de letra</h3><div class="seg" style="margin-top:10px">${o('fs','m','Normal')}${o('fs','l','Grande')}${o('fs','xl','Muy grande')}</div><p style="margin-top:12px">Así se lee un nombre: <b>Josefina Araya Pinto</b></p></div>
    <div class="card"><h3>Colores</h3><div class="sw" style="margin-top:10px">${pals.map(([v,l,a,b])=>o('pal',v,l,`<i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>`)).join('')}</div></div>
    <div class="card"><h3>Modo</h3><div class="seg" style="margin-top:10px">${o('mode','system','Según el sistema')}${o('mode','light','Claro')}${o('mode','dark','Oscuro')}</div></div>
    <div class="card"><h3>Animaciones</h3><div class="seg" style="margin-top:10px">${o('motion','on','Activadas')}${o('motion','off','Reducidas')}</div></div>
    <div class="card"><h3>Espaciado</h3><div class="seg" style="margin-top:10px">${o('dens','c','Cómodo')}${o('dens','k','Compacto')}</div></div>
-   <div class="card"><h3>Datos</h3><p class="mut small" style="margin:6px 0 12px">${GAS?'Los datos se guardan en tu planilla de Google Sheets y los ve todo el que abra este enlace.':'Los datos se guardan solo en este navegador.'} Estas opciones reemplazan todo lo ingresado.</p>
+   <div class="card"><h3>Datos</h3><p class="mut small" style="margin:6px 0 12px">${REMOTE()?'Afecta a la planilla compartida: también lo verá tu pareja.':'Afecta solo a este dispositivo.'} Estas opciones reemplazan todo lo ingresado.</p>
     <div class="seg"><button class="btn" data-act="blank">${U.reset==='blank'?'Toca otra vez para borrar todo':'Empezar en blanco'}</button><button class="btn gh" data-act="reset">${U.reset==='reset'?'Toca otra vez para confirmar':'Cargar datos de ejemplo'}</button></div></div>
   </div>`;
 }
@@ -450,13 +541,17 @@ document.addEventListener('click',e=>{
   if(el.dataset.gdel){S.gifts=S.gifts.filter(r=>r.id!==el.dataset.gdel);save();renderPlan();return;}
   const a=el.dataset.act;
   if(a==='install'){install();return;}
+  if(a==='conectar'){conectar();return;}
+  if(a==='desconectar'){desconectar();return;}
+  if(a==='sharelink'){remote('info').then(r=>{const l='https://kristhofer-0105.github.io/control-matrimonio/#conectar='+encodeURIComponent(r.url);
+    (navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Enlace copiado. Envíalo a tu celular o a tu pareja.'),()=>{prompt('Copia este enlace:',l);});}).catch(()=>toast('No se pudo obtener el enlace'));return;}
   if(a==='auto')auto();
   if(a==='vaciar'){S.guests.forEach(g=>g.mesa='');U.sel=null;save();renderMesas();toast('Mesas vacías');}
   if(a==='cancel'){U.sel=null;renderMesas();}
-  if(a==='addtbl'){const id=String(++S.tseq);S.tables.push({id,n:'Mesa '+id,cap:S.defCap});U.tbl=id;save();renderMesas();$('details.tdet').open=true;toast('Mesa '+id+' agregada');}
+  if(a==='addtbl'){const id=uid('t'),n='Mesa '+(S.tables.filter(t=>t.id!=='H').length+1);S.tables.push({id,n,cap:S.defCap});U.tbl=id;save();renderMesas();$('details.tdet').open=true;toast(n+' agregada');}
   if(a==='allcap'){S.tables.forEach(t=>t.cap=S.defCap);save();renderMesas();toast('Todas las mesas tienen '+S.defCap+' sillas');}
   if(a==='deltbl'){const t=TB(U.tbl);S.tables=S.tables.filter(x=>x!==t);U.tbl=(S.tables[0]||{}).id;save();renderMesas();toast(t.n+' eliminada');}
-  if(a==='reset'||a==='blank'){if(U.reset!==a){U.reset=a;renderCfg();return;}const c=S.cfg;S=a==='blank'?blank():seed();S.cfg=c;save();U.reset=false;U.gid=null;U.sel=null;names();renderCfg();toast(a==='blank'?'Listo: plataforma en blanco':'Datos de ejemplo restablecidos');}
+  if(a==='reset'||a==='blank'){if(U.reset!==a){U.reset=a;renderCfg();return;}const c=S.cfg;S=migrate(a==='blank'?blank():seed());S.cfg=c;S.defCap=S.meta.defCap;save();U.reset=false;U.gid=null;U.sel=null;names();renderCfg();toast(a==='blank'?'Listo: plataforma en blanco':'Datos de ejemplo restablecidos');}
 });
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.classList.remove('open');}));
 
@@ -465,11 +560,17 @@ let deferredInstall=null;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isMobile=/android|iphone|ipad|ipod/i.test(navigator.userAgent);
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;});
-window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('Listo: la app quedó instalada');});
+/* El botón Instalar aparece solo si el navegador ofrece instalarla (Chrome/Edge/Android lo dejan de ofrecer
+   cuando ya está instalada y lo vuelven a ofrecer si se desinstala) o en iPhone fuera de la app. */
+const canInstall=()=>!GAS&&!isStandalone()&&(!!deferredInstall||isIOS);
+function installUI(){const v=canInstall();document.querySelectorAll('.side [data-act=install],.sheet [data-act=install]').forEach(b=>b.hidden=!v);if(U.view==='ajustes'&&S)renderCfg();}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;installUI();});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;installUI();toast('Listo: la app quedó instalada');});
+matchMedia('(display-mode: standalone)').addEventListener('change',installUI);
+installUI();
 async function install(){
   if(isStandalone()){toast('Ya estás usando la app instalada');return;}
-  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;deferredInstall=null;if(r.outcome==='accepted')toast('Instalando la app…');return;}
+  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;deferredInstall=null;installUI();if(r.outcome==='accepted')toast('Instalando la app…');return;}
   const steps=isIOS?['Abre este enlace en <b>Safari</b>.','Toca el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba).','Elige <b>Agregar a pantalla de inicio</b> y toca <b>Agregar</b>.']
     :isMobile?['Abre este enlace en <b>Chrome</b>.','Toca el menú <b>⋮</b> arriba a la derecha.','Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.']
     :['Abre este enlace en <b>Chrome</b> o <b>Edge</b>.','Toca el ícono de instalar en la barra de direcciones, o el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar</b>.','La app aparecerá en tu escritorio y en el menú Inicio.'];
@@ -489,24 +590,64 @@ function names(){
   $('#bName').textContent=`${S.boda.novia} & ${S.boda.novio}`;
   const st=document.querySelector('#sealTxt');if(st)st.textContent=(ini(S.boda.novia)[0]||'')+'&'+(ini(S.boda.novio)[0]||'');
 }
+let started=false;
 function start(data){
-  S=data&&data.v===2?data:seed();S.cfg=loadCfg();
+  S=migrate(data&&data.v===2?data:seed());S.cfg=loadCfg();S.defCap=S.meta.defCap;
   applyCfg();names();
-  go(location.hash.slice(1)||'panel',false);
+  if(!started){started=true;go(location.hash.slice(1)||'panel',false);}else softRender();
   if(!data)save();
 }
-if(GAS){
-  setSync('Cargando datos desde Google Sheets…','w');
-  google.script.run
-    .withSuccessHandler(d=>{start(d?JSON.parse(d):null);setSync('Guardado en Google Sheets','ok');})
-    .withFailureHandler(e=>{setSync('No se pudieron cargar los datos: '+((e&&e.message)||e),'bad');})
-    .cargar();
-  document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState!=='visible'||!S||saveT||saving)return;
-    google.script.run.withSuccessHandler(d=>{if(d&&!saveT&&!saving){const c=S.cfg;S=JSON.parse(d);S.cfg=c;names();VIEWS[U.view]();}}).cargar();
-  });
-}else{
-  let d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
-  start(d);setSync('Guardado en este navegador','ok');
+/* pantalla de clave (protege los datos de la planilla) */
+let lockMode='entrar';
+const saveConn=()=>{try{localStorage.setItem(CONNKEY,JSON.stringify(CONN));}catch(_){}};
+function lock(msg,mode){
+  lockMode=mode||'entrar';const crear=lockMode==='crear';
+  $('#lockT').textContent=crear?'Crea una clave de acceso para proteger los datos de tu planilla. Compártela solo con tu pareja.':'Escribe la clave de acceso para ver y editar los datos compartidos.';
+  $('#lockB').textContent=crear?'Crear clave y entrar':'Entrar';
+  $('#lockU').hidden=GAS||!!CONN.u&&!/^url/.test(lockMode);$('#lockL').hidden=GAS;
+  if(!GAS)$('#lockUrl').value=CONN.u||'';
+  $('#lockMsg').textContent=msg||'';$('#lock').hidden=false;setTimeout(()=>($('#lockU').hidden?$('#lockK'):$('#lockUrl')).focus(),50);
 }
+const errTxt=err=>err&&err.error==='clave'?'Clave incorrecta.':err&&err.error==='corta'?'La clave debe tener al menos 4 caracteres.':err&&err.error==='servidor'?'Error en Apps Script: '+err.message:'No se pudo conectar. Revisa internet y que el enlace termine en /exec.';
+$('#lockF').addEventListener('submit',async e=>{
+  e.preventDefault();const k=$('#lockK').value.trim();
+  if(!GAS&&!$('#lockU').hidden){const u=$('#lockUrl').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u)){$('#lockMsg').textContent='Pega el enlace de la aplicación web de Apps Script (termina en /exec).';return;}CONN.u=u;}
+  if(!k){$('#lockMsg').textContent='Escribe la clave.';return;}
+  CONN.k=k;$('#lockMsg').textContent='Revisando…';
+  try{
+    const data=await remote(lockMode==='crear'?'crearClave':'cargar');
+    saveConn();$('#lock').hidden=true;$('#lockK').value='';localStorage.removeItem(CACHEKEY);boot(data);toast('Conectado con Google Sheets');
+  }catch(err){
+    if(err&&err.error==='sin-clave'){CONN.k='';lock('Aún no hay clave en esta planilla: crea una ahora.','crear');$('#lockK').value=k;return;}
+    CONN.k='';$('#lockMsg').textContent=errTxt(err);
+  }
+});
+$('#lockL').addEventListener('click',()=>{CONN={};saveConn();$('#lock').hidden=true;boot();});
+function conectar(){lock('','url');}
+function desconectar(){CONN={};saveConn();localStorage.removeItem(CACHEKEY);if(GAS){location.reload();return;}base=null;let d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}start(d);syncOk();renderCfg();toast('Desconectado: ahora guarda solo en este dispositivo');}
+/* enlace para conectar la app instalada: …github.io/control-matrimonio/#conectar=<enlace /exec> */
+if(!GAS&&/^#conectar=/.test(location.hash)){CONN={u:decodeURIComponent(location.hash.slice(10))};saveConn();try{history.replaceState(null,'','#panel');}catch(_){}}
+async function boot(pre){
+  if(!REMOTE()){
+    if(GAS||CONN.u){applyCfg2();lock('',CONN.u&&!GAS?'entrar':'entrar');return;}
+    let d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+    start(d);syncOk();return;
+  }
+  setSync('Conectando con Google Sheets…','w');
+  let c=null;try{c=JSON.parse(localStorage.getItem(CACHEKEY));}catch(e){}
+  if(c&&c.S&&!started){base=c.base;start(c.S);}
+  try{
+    const data=pre!==undefined?pre:await remote('cargar');
+    if(data){base=migrate(data);const pend=c&&c.S?diff(c.base,c.S):[];const m=applyOps(clone(base),pend);start(m);if(pend.length)save();}
+    else{base=EMPTY();start(null);}
+    syncOk();
+  }catch(e){
+    if(e&&e.error==='clave'){CONN.k='';saveConn();lock('La clave cambió. Escríbela de nuevo.');}
+    else if(e&&e.error==='sin-clave'){CONN.k='';lock('','crear');}
+    else{if(!started)start(c&&c.S||null);setSync('Sin conexión: mostrando la última copia guardada.','bad');}
+  }
+}
+function applyCfg2(){const c=loadCfg(),r=document.documentElement;r.dataset.fs=c.fs;r.dataset.pal=c.pal;r.dataset.mode=c.mode;r.dataset.motion=c.motion;r.dataset.dens=c.dens;}
+if(GAS){try{CONN.k=JSON.parse(localStorage.getItem(CONNKEY)||'{}').k||'';}catch(e){}}
+boot();
 }
