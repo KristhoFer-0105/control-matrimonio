@@ -218,6 +218,8 @@ const U={view:'panel',tbl:'H',gid:null,sel:null,q:'',flt:'',ptab:'prov',showp:fa
 const G=id=>S.guests.find(g=>g.id===id);
 const FAM=id=>S.fams.find(f=>f.id===id)||{n:'Sin grupo',lado:'Ambos'};
 const act=g=>g.est!=='R';
+const hasFam=g=>!!g.fam&&S.fams.some(f=>f.id===g.fam);
+const sub=g=>hasFam(g)?FAM(g.fam).n:(g.par||'');
 const nm=g=>g.nom||('Acompañante de '+((G(g.de)||{}).nom||''));
 const col=l=>l==='Novia'?'var(--novia)':l==='Novio'?'var(--novio)':'var(--acc)';
 const ladoTxt=l=>l==='Novia'?'Novia · '+S.boda.novia:l==='Novio'?'Novio · '+S.boda.novio:'Ambos';
@@ -251,7 +253,7 @@ function renderPanel(){
   const st=stats(),seated=st.v.filter(g=>g.mesa).length,b=S.boda;
   const C=2*Math.PI*48;let off=0;
   const arcs=st.by.map(x=>{const len=st.v.length?x.n/st.v.length*C:0;const a=`<circle cx="60" cy="60" r="48" fill="none" stroke="${col(x.l)}" stroke-width="16" stroke-dasharray="${Math.max(0,len-2).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=len;return a;}).join('');
-  const provOk=S.prov.filter(x=>x.prov).length,gd=S.gifts.filter(x=>x.est==='Entregado'),gp=S.gifts.filter(x=>x.est!=='Entregado');
+  const provOk=S.prov.filter(x=>x.prov||x.costo).length,gd=S.gifts.filter(x=>x.est==='Entregado'),gp=S.gifts.filter(x=>x.est!=='Entregado');
   const full=S.tables.filter(t=>free(t)<=0).length;
   const lastG=[...S.guests].sort((a,b)=>b.ts-a.ts)[0];
   $('#v-panel').innerHTML=`
@@ -270,7 +272,7 @@ function renderPanel(){
     <div>${st.by.map(x=>`<div class="row"><span><i class="dot" style="background:${col(x.l)}"></i> ${x.l==='Ambos'?'Ambos':x.l}</span><div class="meter"><i style="width:${x.n?x.c/x.n*100:0}%;background:${col(x.l)}"></i></div><em>${x.c} de ${x.n} conf.</em></div>`).join('')}
     <p class="mut small" style="margin-top:6px">La barra muestra cuántos de cada lado ya confirmaron.</p></div></div></div>
    <div class="card"><h2>Costos</h2><div class="tot"><div><b>${fmt(st.pag)}</b><span class="mut small">pagado</span></div><div><b>${fmt(st.cost-st.pag)}</b><span class="mut small">por pagar</span></div></div>
-    <div style="margin-top:10px">${S.prov.map(x=>`<div class="row"><span>${esc(x.l)}</span><div class="meter"><i style="width:${x.costo?Math.min(100,x.pag/x.costo*100):0}%;background:var(--p)"></i></div><em>${x.costo?fmt(x.costo):'<span class="mut">sin definir</span>'}</em></div>`).join('')}</div></div>
+    <div style="margin-top:10px">${S.prov.map(x=>`<div class="row"><span>${esc(x.l||'Otro costo')}</span><div class="meter"><i style="width:${x.costo?Math.min(100,x.pag/x.costo*100):0}%;background:var(--p)"></i></div><em>${x.costo?fmt(x.costo):'<span class="mut">sin definir</span>'}</em></div>`).join('')}</div></div>
   </div>
   ${(()=>{const a=ahorroTot();return `<button class="card sec mod" data-go="ahorro" style="width:100%;text-align:left;display:block"><div style="display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline;justify-content:space-between"><h2 style="display:flex;align-items:center;gap:8px"><span class="ic">${icon('i-piggy')}</span>Ahorro</h2><span class="mut small">${(S.ahorros||[]).length} aportes</span></div>
    <div class="tot" style="margin-top:10px"><div><b>${fmt(a.t)}</b><span class="mut small">ahorrado</span></div><div><b style="color:var(--novia)">${fmt(a.na)}</b><span class="mut small">${esc(b.novia)}</span></div><div><b style="color:var(--novio)">${fmt(a.no)}</b><span class="mut small">${esc(b.novio)}</span></div><div><b>${fmt(Math.max(0,a.falta-a.t))}</b><span class="mut small">falta ahorrar</span></div></div>
@@ -281,10 +283,10 @@ function renderPanel(){
    <div><p style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--p)"><span class="rbi" style="--rc:var(--p)"><svg viewBox="0 0 24 24"><use href="#i-plan"/></svg></span>Quién los casa</p><p style="margin-top:8px">${b.ofic?`<b>${esc(b.ofic)}</b>${b.ofTipo?' · '+esc(b.ofTipo):''}<br>${b.ofCel?waA(b.ofCel):''}`:`<button class="btn gh sm" data-go="plan">Definir en Planificación</button>`}</p></div>
   </div></div>
   <div class="sec"><h2>Cómo van los módulos</h2><div class="mods">
-   <button class="card mod" data-go="ingreso"><span class="ic">${icon('i-env')}</span><b>Ingreso</b><b class="big">${S.guests.length}</b><span class="mut small">personas en ${S.fams.length} grupos · ${S.guests.filter(g=>g.de).length} acompañantes</span><span class="small">Último: ${esc(lastG?nm(lastG):'—')}</span></button>
+   <button class="card mod" data-go="ingreso"><span class="ic">${icon('i-env')}</span><b>Ingreso</b><b class="big">${S.guests.length}</b><span class="mut small">personas · ${S.guests.filter(g=>g.de).length} acompañantes</span><span class="small">Último: ${esc(lastG?nm(lastG):'—')}</span></button>
    <button class="card mod" data-go="mesas"><span class="ic">${icon('i-tbl')}</span><b>Mesas</b><b class="big">${seated} de ${st.v.length}</b><div class="meter"><i style="width:${st.v.length?seated/st.v.length*100:0}%;background:var(--p)"></i></div><span class="mut small">sentados · ${full} de ${S.tables.length} mesas llenas</span></button>
    <button class="card mod" data-go="invitados"><span class="ic">${icon('i-guest')}</span><b>Invitados</b><b class="big">${st.c.length} confirmados</b><div class="meter"><i style="width:${st.c.length/(S.guests.length||1)*100}%;background:var(--ok)"></i><i style="width:${st.p.length/(S.guests.length||1)*100}%;background:var(--warn)"></i><i style="width:${st.r.length/(S.guests.length||1)*100}%;background:var(--mut)"></i></div><span class="mut small">${st.p.length} pendientes · ${st.r.length} no asisten</span></button>
-   <button class="card mod" data-go="plan"><span class="ic">${icon('i-plan')}</span><b>Planificación</b><b class="big">${provOk} de ${S.prov.length}</b><span class="mut small">proveedores definidos${provOk<S.prov.length?' · falta: '+esc(S.prov.filter(x=>!x.prov).map(x=>x.l).join(', ')):''}</span><span class="small">Regalos: ${gd.length} recibidos, ${gp.length} por recibir</span></button>
+   <button class="card mod" data-go="plan"><span class="ic">${icon('i-plan')}</span><b>Planificación</b><b class="big">${provOk} de ${S.prov.length}</b><span class="mut small">proveedores definidos${provOk<S.prov.length?' · falta: '+esc(S.prov.filter(x=>!x.prov&&!x.costo).map(x=>x.l||'Otro costo').join(', ')):''}</span><span class="small">Regalos: ${gd.length} recibidos, ${gp.length} por recibir</span></button>
   </div></div>`;
   tick();
 }
@@ -301,44 +303,34 @@ const MENUS=['Normal','Vegetariano','Vegano','Sin gluten','Infantil'];
 $('#inMenu').innerHTML=MENUS.map((m,i)=>`<label class="opt"><input type="radio" name="menu" value="${m}"${i?'':' checked'}><span>${m}</span></label>`).join('');
 function renderIngreso(){
   $('#inLado').innerHTML=['Novia','Novio','Ambos'].map(l=>`<label class="opt"><input type="radio" name="lado" value="${l}"${U.ilado===l?' checked':''}><span><i class="dot" style="background:${col(l)}"></i>${esc(ladoTxt(l))}</span></label>`).join('');
-  famChips();
-  $('#recent').innerHTML=[...S.guests].sort((a,b)=>b.ts-a.ts).slice(0,6).map(g=>`<button type="button" data-gid="${g.id}">${mono(g)}<span style="flex:1"><b>${esc(nm(g))}</b><br><span class="mut small">${esc(FAM(g.fam).n)}</span></span><span class="pill ${g.est}">${g.est==='C'?'Confirmado':g.est==='P'?'Pendiente':'No asiste'}</span></button>`).join('');
+  $('#recent').innerHTML=[...S.guests].sort((a,b)=>b.ts-a.ts).slice(0,6).map(g=>`<button type="button" data-gid="${g.id}">${mono(g)}<span style="flex:1"><b>${esc(nm(g))}</b><br><span class="mut small">${esc(sub(g))}</span></span><span class="pill ${g.est}">${g.est==='C'?'Confirmado':g.est==='P'?'Pendiente':'No asiste'}</span></button>`).join('');
   $('.inv small').textContent=`${S.boda.novia} & ${S.boda.novio} tienen el agrado de invitar a`;
   envPreview();
-}
-function famChips(){
-  const fs=S.fams.filter(f=>U.ilado==='Ambos'||f.lado===U.ilado||f.lado==='Ambos');
-  if(U.ifam&&U.ifam!=='new'&&!fs.some(f=>f.id===U.ifam))U.ifam='';
-  $('#inFams').innerHTML=fs.map(f=>`<label class="opt"><input type="radio" name="fam" value="${f.id}"${U.ifam===f.id?' checked':''}><span><i class="dot" style="background:${col(f.lado)}"></i>${esc(f.n)}</span></label>`).join('')+`<label class="opt"><input type="radio" name="fam" value="new"${U.ifam==='new'?' checked':''}><span>+ Nuevo grupo</span></label>`;
-  $('#newFam').hidden=U.ifam!=='new';
 }
 function envPreview(){
   const f=$('#fIn'),nom=f.nom.value.trim(),ac=f.ac.checked,acn=f.acn.value.trim();
   $('#eNom').textContent=nom||'Nombre del invitado';
   $('#eCo').textContent=ac?(acn?'y '+acn:'y acompañante'):'';
-  const fam=U.ifam==='new'?(f.famn.value.trim()||'Nuevo grupo'):U.ifam?FAM(U.ifam).n:'';
-  $('#eFam').textContent=[fam,U.ilado==='Ambos'?'Invitado de ambos':'Por parte de '+(U.ilado==='Novia'?S.boda.novia:S.boda.novio)].filter(Boolean).join(' · ');
+  $('#eFam').textContent=[f.par.value.trim(),U.ilado==='Ambos'?'Invitado de ambos':'Por parte de '+(U.ilado==='Novia'?S.boda.novia:S.boda.novio)].filter(Boolean).join(' · ');
   $('#env').style.setProperty('--seal',col(U.ilado));
   $('#acBox').hidden=!ac;
 }
 $('#fIn').addEventListener('input',e=>{
-  if(e.target.name==='lado'){U.ilado=e.target.value;famChips();}
-  if(e.target.name==='fam'){U.ifam=e.target.value;$('#newFam').hidden=U.ifam!=='new';if(U.ifam==='new')$('#inFamN').focus();}
+  if(e.target.name==='lado')U.ilado=e.target.value;
   $('#inErr').textContent='';envPreview();
 });
 $('#fIn').addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,nom=f.nom.value.trim(),cel=waNum(f.cel.value);
-  const err=nom.length<3?'Escribe el nombre y apellido.':!U.ifam?'Elige su familia o grupo, o crea uno nuevo.':U.ifam==='new'&&!f.famn.value.trim()?'Escribe el nombre del nuevo grupo.':cel&&cel.length!==9?'El celular debe tener 9 dígitos (ej.: 9 1234 5678).':'';
+  const err=nom.length<3?'Escribe el nombre y apellido.':cel&&cel.length!==9?'El celular debe tener 9 dígitos (ej.: 9 1234 5678).':'';
   if(err){$('#inErr').textContent=err;return;}
-  let fid=U.ifam;
-  if(fid==='new'){fid=uid('F');S.fams.push({id:fid,n:f.famn.value.trim(),lado:U.ilado,fija:''});}
+  const fid='';
   const id=uid('g'),now=Date.now(),rol=f.rol.value;
   const fmtCel=cel?`+56 ${cel[0]} ${cel.slice(1,5)} ${cel.slice(5)}`:'';
   S.guests.push({id,nom,fam:fid,lado:U.ilado,par:f.par.value.trim()||(ROL[rol]?ROL[rol].l:'Invitado'),rol,tipo:f.tipo.value,menu:f.menu.value,nota:f.nota.value.trim(),est:'P',mesa:'',de:'',cel:fmtCel,resp:'',ts:now});
   if(f.ac.checked){S.guests.push({id:uid('g'),nom:f.acn.value.trim(),fam:fid,lado:U.ilado,par:'Acompañante de '+nom,rol:'',tipo:'Adulto',menu:'Normal',nota:'',est:'P',mesa:'',de:id,cel:'',resp:'',ts:now+1});}
   const env=$('#env');env.classList.add('sealed');
-  toast(`Invitación sellada: ${nom}${f.ac.checked?' y acompañante':''} en ${FAM(fid).n}`);
-  setTimeout(()=>{env.classList.remove('sealed');f.reset();U.ifam=fid;renderIngreso();f.nom.focus();},1900);
+  toast(`Invitación sellada: ${nom}${f.ac.checked?' y acompañante':''}`);
+  setTimeout(()=>{env.classList.remove('sealed');f.reset();renderIngreso();f.nom.focus();},1900);
   save();
 });
 
@@ -352,21 +344,21 @@ function ring(t,hl){
 const selCount=()=>{if(!U.sel)return 0;const [k,id]=U.sel.split(':');return k==='f'?S.guests.filter(g=>g.fam===id&&act(g)&&!g.mesa).length:1;};
 const selName=()=>{if(!U.sel)return'';const [k,id]=U.sel.split(':');return k==='f'?FAM(id).n:nm(G(id));};
 function renderMesas(){
-  const v=S.guests.filter(act),wait=v.filter(g=>!g.mesa),groups={};wait.forEach(g=>(groups[g.fam]=groups[g.fam]||[]).push(g));
+  const v=S.guests.filter(act),wait=v.filter(g=>!g.mesa).sort((a,b)=>a.ts-b.ts),groups={};['Novia','Novio','Ambos'].forEach(l=>{const L=wait.filter(g=>g.lado===l);if(L.length)groups[l]=L;});
   const n=selCount(),t=TB(U.tbl)||S.tables[0];if(t)U.tbl=t.id;
   $('#v-mesas').innerHTML=`
-  <div class="vh"><div><h1>Distribución de mesas</h1><p class="mut">Toca una familia o persona y luego la mesa. En computador también puedes arrastrarla.</p></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gh" data-act="vaciar">Vaciar</button><button class="btn" data-act="auto">Distribuir automáticamente</button></div></div>
+  <div class="vh"><div><h1>Distribución de mesas</h1><p class="mut">Toca un invitado y luego la mesa. En computador también puedes arrastrarlo.</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gh" data-act="vaciar">Vaciar mesas</button></div></div>
   ${U.sel?`<div class="hint"><span><b>${esc(selName())}</b> (${n} ${n===1?'persona':'personas'}). Toca una mesa que brille.</span><button class="btn sm" data-act="cancel">Cancelar</button></div>`:''}
   <div class="mlay">
    <div class="card wait"><h3>Por sentar <span class="mut num">(${wait.length})</span></h3>
-    ${wait.length?`<div class="fams">${Object.keys(groups).map(fid=>`<div class="fg"><button class="fchip${U.sel==='f:'+fid?' sel':''}" draggable="true" data-pick="f:${fid}"><span><i class="dot" style="background:${col(FAM(fid).lado)}"></i> ${esc(FAM(fid).n)}</span><span class="num">${groups[fid].length}</span></button><div class="pchips">${groups[fid].map(g=>`<button class="pchip${U.sel==='g:'+g.id?' sel':''}" draggable="true" data-pick="g:${g.id}">${esc(nm(g))}</button>`).join('')}</div></div>`).join('')}</div>`:'<p class="mut" style="margin-top:8px">Todos los invitados tienen mesa.</p>'}
+    ${wait.length?`<div class="fams">${Object.keys(groups).map(l=>`<div class="fg"><p style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.9rem;padding:4px 2px"><span><i class="dot" style="background:${col(l)}"></i> ${esc(ladoTxt(l))}</span><span class="num mut">${groups[l].length}</span></p><div class="pchips">${groups[l].map(g=>`<button class="pchip${U.sel==='g:'+g.id?' sel':''}" draggable="true" data-pick="g:${g.id}" title="${esc(g.par||'')}">${esc(nm(g))}${badge(g,'i')}</button>`).join('')}</div></div>`).join('')}</div>`:'<p class="mut" style="margin-top:8px">Todos los invitados tienen mesa.</p>'}
    </div>
    <div>
     <div class="floor"><div class="stage">Pista de baile</div><div class="tbls">${S.tables.map(tb=>{const c=at(tb).length,cls=U.sel?(free(tb)>=n?' fit':' nofit'):'';return `<button class="tbl${tb.id===U.tbl?' cur':''}${c>=tb.cap?' full':''}${cls}" data-tbl="${tb.id}" aria-label="${esc(tb.n)}, ${c} de ${tb.cap}">${ring(tb)}<span class="c"><b>${esc(tb.n)}</b><span>${c}/${tb.cap}</span></span></button>`;}).join('')}</div></div>
     ${t?`<div class="card tdet"><div class="vh" style="margin:0"><div style="flex:1 1 220px"><label class="fl" for="tName" style="margin-top:0">Nombre de la mesa</label><input id="tName" value="${esc(t.n)}"></div>
       <div><span class="fl" style="margin-top:0">Personas en esta mesa</span><div class="stp"><button data-cap="-1" aria-label="Quitar una silla">−</button><b>${t.cap}</b><button data-cap="1" aria-label="Agregar una silla">+</button></div></div></div>
-      <ul class="seated">${at(t).map(g=>`<li><i class="dot" style="background:${col(g.lado)}"></i><span>${esc(nm(g))}<br><span class="mut small">${esc(FAM(g.fam).n)}</span></span><button data-unseat="${g.id}">Quitar</button></li>`).join('')||'<li class="mut">Mesa vacía. Toca una familia y luego esta mesa.</li>'}</ul>
+      <ul class="seated">${at(t).map(g=>`<li><i class="dot" style="background:${col(g.lado)}"></i><span>${esc(nm(g))}<br><span class="mut small">${esc(sub(g))}</span></span><button data-unseat="${g.id}">Quitar</button></li>`).join('')||'<li class="mut">Mesa vacía. Toca un invitado y luego esta mesa.</li>'}</ul>
       ${free(t)<0?`<p style="color:var(--bad);font-weight:600;margin-top:8px">Hay ${-free(t)} persona(s) más que sillas. Agrega sillas o mueve a alguien.</p>`:''}
       ${!at(t).length?'<button class="btn gh sm" style="margin-top:12px" data-act="deltbl">Eliminar esta mesa</button>':''}</div>`:''}
     <details class="card tdet"><summary style="cursor:pointer;font-weight:700;min-height:30px">Configurar salón</summary>
@@ -401,28 +393,28 @@ function auto(){
 
 /* ---------- 4. invitados ---------- */
 function renderInv(){
-  const q=U.q.toLowerCase(),list=S.guests.filter(g=>(!U.flt||(U.flt==='X'?!!ROL[g.rol]:g.est===U.flt))&&(!q||(nm(g)+' '+FAM(g.fam).n+' '+g.cel).toLowerCase().includes(q))).sort((a,b)=>nm(a).localeCompare(nm(b)));
+  const q=U.q.toLowerCase(),list=S.guests.filter(g=>(!U.flt||(U.flt==='X'?!!ROL[g.rol]:g.est===U.flt))&&(!q||(nm(g)+' '+sub(g)+' '+g.cel).toLowerCase().includes(q))).sort((a,b)=>nm(a).localeCompare(nm(b)));
   if(!S.guests.length){$('#v-invitados').innerHTML='<div class="vh"><div><h1>Invitados</h1><p class="mut">Aún no hay invitados. Agrégalos en Ingreso.</p></div></div><button class="btn" data-go="ingreso">Ir a Ingreso</button>';return;}
   if(!U.gid||!G(U.gid))U.gid=(list[0]||S.guests[0]).id;
-  const g=G(U.gid),f=FAM(g.fam),t=TB(g.mesa),tit=g.de?G(g.de):null,comp=S.guests.filter(x=>x.de===g.id),others=S.guests.filter(x=>x.fam===g.fam&&x.id!==g.id);
+  const g=G(U.gid),f=FAM(g.fam),t=TB(g.mesa),tit=g.de?G(g.de):null,comp=S.guests.filter(x=>x.de===g.id),others=hasFam(g)?S.guests.filter(x=>x.fam===g.fam&&x.id!==g.id):[];
   const cnt=k=>S.guests.filter(x=>!k||(k==='X'?!!ROL[x.rol]:x.est===k)).length;
   const cel=g.cel||(tit&&tit.cel)||'';
   const msg=`Hola ${g.nom?g.nom.split(' ')[0]:''}! Te escribimos ${S.boda.novia} y ${S.boda.novio}. ¿Nos confirmas tu asistencia a nuestro matrimonio el ${short(S.boda.fecha)}?`;
   $('#v-invitados').innerHTML=`
   <div class="vh"><div><h1>Invitados</h1><p class="mut">La hoja de vida de cada persona, su mesa y su confirmación.</p></div></div>
   <div class="ilay${U.showp?' showp':''}">
-   <div class="card ilist"><input type="search" id="iq" placeholder="Buscar nombre, familia o celular" aria-label="Buscar invitado" value="${esc(U.q)}">
+   <div class="card ilist"><input type="search" id="iq" placeholder="Buscar nombre, relación o celular" aria-label="Buscar invitado" value="${esc(U.q)}">
     <div class="seg" style="margin-top:10px">${[['','Todos'],['C','Confirmados'],['P','Pendientes'],['R','No asisten'],['X','Cortejo y familia']].map(([k,l])=>`<label class="opt"><input type="radio" name="flt" value="${k}"${U.flt===k?' checked':''}><span style="min-height:36px;padding:0 12px;font-size:.85rem">${l} <span class="num">${cnt(k)}</span></span></label>`).join('')}</div>
-    <div class="scrl">${list.map(x=>`<button class="gi" data-gid="${x.id}" aria-current="${x.id===g.id}">${mono(x)}<span class="t"><b>${esc(nm(x))}${badge(x,'i')}</b><span>${ROL[x.rol]?`<span style="color:${ROL[x.rol].c};font-weight:700">${ROL[x.rol].l}</span> · `:''}${esc(FAM(x.fam).n)}${x.mesa&&TB(x.mesa)?' · '+esc(TB(x.mesa).n):''}</span></span><i class="dot" style="background:var(--${x.est==='C'?'ok':x.est==='P'?'warn':'mut'})" title="${x.est}"></i></button>`).join('')||'<p class="mut">Nadie coincide.</p>'}</div></div>
+    <div class="scrl">${list.map(x=>`<button class="gi" data-gid="${x.id}" aria-current="${x.id===g.id}">${mono(x)}<span class="t"><b>${esc(nm(x))}${badge(x,'i')}</b><span>${ROL[x.rol]?`<span style="color:${ROL[x.rol].c};font-weight:700">${ROL[x.rol].l}</span> · `:''}${esc(sub(x))}${x.mesa&&TB(x.mesa)?' · '+esc(TB(x.mesa).n):''}</span></span><i class="dot" style="background:var(--${x.est==='C'?'ok':x.est==='P'?'warn':'mut'})" title="${x.est}"></i></button>`).join('')||'<p class="mut">Nadie coincide.</p>'}</div></div>
    <article class="card prof">
     <div class="ph"><svg class="deco" viewBox="0 0 170 130" aria-hidden="true"><use href="#leaf" x="60" y="20" width="60" height="34" transform="rotate(-30 90 37)"/><use href="#leaf" x="100" y="60" width="56" height="32" transform="rotate(40 128 76)"/><use href="#peony" x="88" y="18" width="62" height="62"/><use href="#wrose" x="60" y="56" width="44" height="44"/><use href="#bud" x="130" y="80" width="22" height="22"/></svg>
      <div style="width:100%"><button class="btn gh sm back" data-back>← Volver a la lista</button></div>
      ${mono(g,'bigmono')}<div style="flex:1 1 200px">${ROL[g.rol]?`<div style="margin-bottom:6px">${badge(g,1)}</div>`:''}<h2>${esc(nm(g))}</h2><p class="mut">${esc(g.par)}</p>
-      <div class="seg" style="margin-top:8px;gap:6px"><span class="pill" style="color:${col(g.lado)}"><i class="dot" style="background:${col(g.lado)}"></i>${esc(ladoTxt(g.lado))}</span><span class="pill">${esc(f.n)}</span><span class="pill">${esc(g.tipo)}</span></div></div></div>
+      <div class="seg" style="margin-top:8px;gap:6px"><span class="pill" style="color:${col(g.lado)}"><i class="dot" style="background:${col(g.lado)}"></i>${esc(ladoTxt(g.lado))}</span>${hasFam(g)?`<span class="pill">${esc(f.n)}</span>`:''}<span class="pill">${esc(g.tipo)}</span></div></div></div>
     <div class="pb">
      <div><h3>Antecedentes</h3><dl>
       <dt>Celular</dt><dd>${g.cel?waA(g.cel):tit?`<span class="mut">Se contacta por ${esc(tit.nom)}</span><br>${waA(tit.cel)}`:'<span class="mut">Sin celular</span>'}</dd>
-      <dt>Familia</dt><dd>${esc(f.n)}</dd>
+      ${hasFam(g)?`<dt>Familia</dt><dd>${esc(f.n)}</dd>`:''}
       <dt>Relación</dt><dd>${esc(g.par)}</dd>
       <dt>Distinción</dt><dd><div class="seg" style="gap:6px">${[['','Ninguna'],['directa','Familia directa'],['dama','Dama de honor'],['caballero','Caballero de honor']].map(([v,l])=>`<label class="opt"><input type="radio" name="rolp" value="${v}"${(g.rol||'')===v?' checked':''}><span style="min-height:34px;padding:0 10px;font-size:.82rem">${l}</span></label>`).join('')}</div></dd>
       <dt>Menú</dt><dd>${esc(g.menu)}</dd>
@@ -442,6 +434,7 @@ function renderInv(){
 }
 
 /* ---------- 5. planificación ---------- */
+const BASEPROV=['lugar','banq','deco','dj','anim','foto','cere'];
 function totals(){const c=S.prov.reduce((s,x)=>s+(+x.costo||0),0),p=S.prov.reduce((s,x)=>s+(+x.pag||0),0);return {c,p};}
 function renderPlan(){
   const {c,p}=totals(),b=S.boda,dg=S.gifts.filter(x=>x.tipo==='Dinero');
@@ -463,11 +456,12 @@ function renderPlan(){
    <div><label class="fl" for="bOC">Celular</label><input id="bOC" data-b="ofCel" inputmode="tel" value="${esc(b.ofCel)}" placeholder="+56 9 1234 5678"></div>
    <div id="bOW" style="align-self:end">${b.ofCel?waA(b.ofCel):''}</div></div>
    <p class="mut small" style="margin-top:10px">El costo de la ceremonia está en la tarjeta “Ceremonia” de los proveedores.</p></div>
-  <div class="provs">${S.prov.map((x,i)=>`<div class="card prov"><div class="top"><h3>${esc(x.l)}</h3><span class="pill ${x.prov?(x.pag>=x.costo&&x.costo?'C':'P'):'R'}" id="ps${i}">${x.prov?(x.costo&&x.pag>=x.costo?'Pagado':'Reservado'):'Sin definir'}</span></div>
+  <div class="provs">${S.prov.map((x,i)=>`<div class="card prov"><div class="top">${BASEPROV.includes(x.k)?`<h3>${esc(x.l)}</h3>`:`<input aria-label="Nombre del costo" data-p="${i}" data-f="l" value="${esc(x.l)}" placeholder="Ej.: Vestido, Luna de miel" style="font:600 1.15rem 'Cormorant Garamond',serif;flex:1;min-width:0">`}<span class="pill ${(x.prov||x.costo)?(x.pag>=x.costo&&x.costo?'C':'P'):'R'}" id="ps${i}">${(x.prov||x.costo)?(x.costo&&x.pag>=x.costo?'Pagado':'Reservado'):'Sin definir'}</span></div>
     <label class="fl" for="pv${i}">${x.k==='lugar'?'Nombre del lugar':'Proveedor, de dónde es'}</label><input id="pv${i}" data-p="${i}" data-f="prov" value="${esc(x.prov)}" placeholder="Ej.: nombre y comuna">
     <div class="two"><div><label class="fl" for="pc${i}">Costo</label><div class="money"><span>$</span><input id="pc${i}" data-p="${i}" data-f="costo" inputmode="numeric" value="${x.costo||''}"></div></div>
     <div><label class="fl" for="pa${i}">Abonado</label><div class="money"><span>$</span><input id="pa${i}" data-p="${i}" data-f="pag" inputmode="numeric" value="${x.pag||''}"></div></div></div>
-    <div class="meter" style="margin-top:12px"><i id="pm${i}" style="width:${x.costo?Math.min(100,x.pag/x.costo*100):0}%;background:var(--p)"></i></div></div>`).join('')}</div>`
+    <div class="meter" style="margin-top:12px"><i id="pm${i}" style="width:${x.costo?Math.min(100,x.pag/x.costo*100):0}%;background:var(--p)"></i></div>${BASEPROV.includes(x.k)?'':`<button class="btn gh sm" style="margin-top:10px" data-pdel="${esc(x.k)}">Quitar este costo</button>`}</div>`).join('')}
+   <div class="card prov" style="display:grid;place-items:center;text-align:center;gap:10px;border-style:dashed"><p class="mut small">¿Otro gasto? Vestido, traje, anillos, luna de miel, invitaciones… lo que quieran.</p><button class="btn" data-act="addprov">+ Agregar otro costo</button></div></div>`
   :`
   <div class="card"><h2>Registrar un regalo</h2><form id="gF" class="gform" novalidate>
    <div><label class="fl" for="gG">¿Quién?</label><select id="gG" name="g">${titulars.map(g=>`<option value="${g.id}">${esc(g.nom)}</option>`).join('')}</select></div>
@@ -486,9 +480,10 @@ document.addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset.b){S.boda[el.dataset.b]=el.value;$('#bName').textContent=`${S.boda.novia} & ${S.boda.novio}`;if(el.dataset.b==='ofCel'){const w=$('#bOW');if(w)w.innerHTML=waNum(el.value).length>=8?waA(el.value):'';}save();}
   if(el.name==='rolp'){const g=G(U.gid);g.rol=el.value;save();renderInv();toast(nm(g)+': '+(ROL[g.rol]?ROL[g.rol].l:'sin distinción'));}
-  if(el.dataset.p){const i=+el.dataset.p,x=S.prov[i];x[el.dataset.f]=el.dataset.f==='prov'?el.value:+el.value.replace(/\D/g,'')||0;
+  if(el.dataset.p&&el.dataset.f==='l'){S.prov[+el.dataset.p].l=el.value;save();}
+  else if(el.dataset.p){const i=+el.dataset.p,x=S.prov[i];x[el.dataset.f]=el.dataset.f==='prov'?el.value:+el.value.replace(/\D/g,'')||0;
     const {c,p}=totals();$('#tC').textContent=fmt(c);$('#tP').textContent=fmt(p);$('#tR').textContent=fmt(c-p);
-    $('#pm'+i).style.width=(x.costo?Math.min(100,x.pag/x.costo*100):0)+'%';const ps=$('#ps'+i);ps.className='pill '+(x.prov?(x.costo&&x.pag>=x.costo?'C':'P'):'R');ps.textContent=x.prov?(x.costo&&x.pag>=x.costo?'Pagado':'Reservado'):'Sin definir';save();}
+    $('#pm'+i).style.width=(x.costo?Math.min(100,x.pag/x.costo*100):0)+'%';const ps=$('#ps'+i);ps.className='pill '+((x.prov||x.costo)?(x.costo&&x.pag>=x.costo?'C':'P'):'R');ps.textContent=(x.prov||x.costo)?(x.costo&&x.pag>=x.costo?'Pagado':'Reservado'):'Sin definir';save();}
   if(el.name==='flt'){U.flt=el.value;renderInv();}
   if(el.name==='rsvp'){const g=G(U.gid);g.est=el.value;g.resp=el.value==='P'?'':today();if(g.est==='R')g.mesa='';
     S.guests.filter(x=>x.de===g.id).forEach(c=>{if(g.est==='R'){c.est='R';c.mesa='';c.resp=today();}else if(c.est==='R'){c.est='P';c.resp='';}});
@@ -577,6 +572,8 @@ document.addEventListener('click',e=>{
   if(el.dataset.gdel){S.gifts=S.gifts.filter(r=>r.id!==el.dataset.gdel);save();renderPlan();return;}
   const a=el.dataset.act;
   if(a==='install'){install();return;}
+  if(a==='addprov'){S.prov.push({k:uid('c'),l:'',prov:'',costo:0,pag:0});save();renderPlan();const ins=document.querySelectorAll('[data-f="l"]');const n=ins[ins.length-1];if(n){n.scrollIntoView({block:'center'});n.focus();}return;}
+  if(el.dataset.pdel){if(el.dataset.c!=='1'){el.dataset.c='1';el.textContent='Toca otra vez para quitar';return;}S.prov=S.prov.filter(x=>x.k!==el.dataset.pdel);save();renderPlan();toast('Costo quitado');return;}
   if(a==='desconectar'){desconectar();return;}
   if(a==='sharelink'){remote('info').then(r=>{const l='https://kristhofer-0105.github.io/control-matrimonio/#conectar='+encodeURIComponent(r.url);
     (navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Enlace copiado. Envíalo a tu celular o a tu pareja.'),()=>{prompt('Copia este enlace:',l);});}).catch(()=>toast('No se pudo obtener el enlace'));return;}
