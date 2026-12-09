@@ -31,6 +31,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side{position:sticky;top:0;height:100vh;background:var(--surf);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
 .brand svg{width:54px;height:40px;flex:none}
+.mono.rr{box-shadow:0 0 0 2px var(--surf),0 0 0 4px var(--rc)}
+.ph .bigmono.rr{box-shadow:0 0 0 5px var(--surf),0 0 0 9px var(--rc)}
+.rb{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;padding:3px 10px 3px 7px;border-radius:12px;color:var(--rc);background:color-mix(in srgb,var(--rc) 15%,transparent);white-space:nowrap}
+.rb svg{width:14px;height:14px;fill:currentColor;flex:none}
+.rb.big{font-size:.92rem;padding:6px 14px 6px 10px;border:1px solid color-mix(in srgb,var(--rc) 45%,transparent)}
+.rb.big svg{width:18px;height:18px}
+.rbi{display:inline-grid;place-items:center;color:var(--rc);flex:none}
+.rbi svg{width:15px;height:15px;fill:currentColor}
+.gi .t b .rbi{margin-left:5px;vertical-align:-2px}
+.cortejo{display:flex;flex-wrap:wrap;gap:6px}
+.lockw{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,var(--pale),var(--bg))}
+.lockw .card{width:min(400px,100%);text-align:center}
+.lockw svg{width:84px;height:84px;margin:0 auto 10px;display:block}
 .brand svg.logo{width:46px;height:46px;border-radius:12px;box-shadow:0 4px 12px #3a1d5a40}
 .navb.inst{color:var(--p);font-weight:700}
 .brand b{font:600 1.35rem/1 "Cormorant Garamond",serif;display:block}
@@ -253,4 +266,5 @@ dt{color:var(--mut)}dd{margin:0}
  dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:6px}
  .row{grid-template-columns:6em minmax(0,1fr) auto}
 }
+
 </style>
