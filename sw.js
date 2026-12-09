@@ -1,6 +1,6 @@
 // Service worker: permite instalar la app y abrirla aunque no haya internet.
 // Sube el número de versión cuando cambies archivos, para que se actualice en los celulares.
-const CACHE = 'matrimonio-v2';
+const CACHE = 'matrimonio-v3';
 const BASE = ['./', 'index.html', 'css/estilos.css', 'js/app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
