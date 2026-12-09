@@ -1,114 +1,54 @@
 <!DOCTYPE html>
-<html lang="es" data-pal="morado" data-fs="m" data-mode="system" data-motion="on" data-dens="c">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Control de matrimonio</title>
-<meta name="claude:search" content="Plataforma para organizar un matrimonio: panel con cuenta regresiva, costos e invitados por lado; ingreso de invitados como una invitación que se sella con lacre; distribución de mesas tocando o arrastrando familias a mesas redondas; hoja de vida de cada invitado con confirmación y enlace a WhatsApp; planificación de proveedores y registro de regalos. Estética morada con flores, anillos y torta ilustrados. Parecido a un wedding planner o seating chart.">
-<meta name="theme-color" content="#6b3fa0">
+<!-- Envoltorio instalable: la app real vive en Google Apps Script.
+     Los arreglos se hacen solo en el script; esta página no necesita cambiar. -->
+<meta name="theme-color" content="#2a1640">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Matrimonio">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css">
+<style>
+  html,body{margin:0;height:100%;background:#1c1030;overflow:hidden}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#1c1030}
+  #carga{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:14px;
+    background:radial-gradient(circle at 50% 35%,#4a2873,#1c1030 70%);color:#e9dcff;
+    font:500 15px system-ui,sans-serif;transition:opacity .5s}
+  #carga img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px #0008;animation:lat 1.6s ease-in-out infinite}
+  #carga.fuera{opacity:0;pointer-events:none}
+  @keyframes lat{50%{transform:scale(1.06)}}
+  #inst{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:5;display:none;
+    border:0;border-radius:99px;padding:9px 16px;background:#8b5cd6;color:#fff;font:700 14px system-ui,sans-serif;
+    box-shadow:0 6px 18px #0006;cursor:pointer}
+  #inst.si{display:block}
+</style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<iframe id="app" title="Control de matrimonio" allow="clipboard-write"
+  src="https://script.google.com/macros/s/AKfycbyjgJJMh3f_lBKusxB_EFsa7Dsq_CNscCFQu0GC7kkcfL4nhNnZx6X6qt18TuIPb-s2/exec"></iframe>
+<div id="carga"><img src="icons/icon-192.png" alt=""><span>Abriendo tu matrimonio…</span></div>
+<button id="inst" type="button">Instalar app</button>
+<script>
+  // Quita la pantalla de carga cuando la app termina de abrir
+  const carga = document.getElementById('carga');
+  document.getElementById('app').addEventListener('load', () => setTimeout(() => carga.classList.add('fuera'), 600));
+  setTimeout(() => carga.classList.add('fuera'), 12000);
 
-<div class="app">
-  <aside class="side" aria-label="Módulos">
-    <div class="brand"><svg viewBox="0 0 512 512" class="logo"><use href="#logo"/></svg><div><b id="bName">Camila &amp; Tomás</b><span class="mut small">Control de matrimonio</span></div></div>
-    <div id="sideNav"></div>
-    <div class="sp"></div>
-    <button class="navb inst" data-act="install"><svg viewBox="0 0 24 24"><use href="#i-dl"/></svg>Instalar la app</button>
-    <button class="navb" data-go="ajustes"><svg viewBox="0 0 24 24"><use href="#i-cfg"/></svg>Ajustes de pantalla</button>
-  </aside>
+  // Botón Instalar: aparece solo si el navegador ofrece instalarla (no aparece si ya está instalada)
+  const btn = document.getElementById('inst');
+  const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let aviso = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso = e; if (!instalada()) btn.classList.add('si'); });
+  addEventListener('appinstalled', () => { aviso = null; btn.classList.remove('si'); });
+  btn.onclick = async () => { if (!aviso) return; aviso.prompt(); await aviso.userChoice; aviso = null; btn.classList.remove('si'); };
 
-  <main id="main">
-    <p id="sync" class="sync"></p>
-    <section class="view" id="v-panel"></section>
-    <section class="view" id="v-ingreso" hidden>
-      <div class="vh"><div><h1>Ingreso de invitados</h1><p class="mut">Escribe la invitación y séllala. El sobre se completa mientras escribes.</p></div></div>
-      <div class="ing">
-        <form id="fIn" novalidate class="card">
-          <fieldset class="blk"><legend>¿A quién invitamos?</legend>
-            <label class="fl" for="inNom">Nombre y apellido</label><input id="inNom" name="nom" autocomplete="off" placeholder="Ej.: Josefina Araya">
-            <label class="fl" for="inCel">Celular para WhatsApp</label><div class="tel"><span>+56</span><input id="inCel" name="cel" inputmode="tel" autocomplete="off" placeholder="9 1234 5678"></div>
-          </fieldset>
-          <fieldset class="blk"><legend>¿Por parte de quién?</legend><div class="seg" id="inLado"></div></fieldset>
-          <fieldset class="blk"><legend>Relación con los novios</legend>
-            <label class="fl" for="inPar">¿Quién es?</label><input id="inPar" name="par" list="pars" placeholder="Ej.: Prima de la novia">
-            <datalist id="pars"><option>Padre de la novia</option><option>Madre del novio</option><option>Hermano/a</option><option>Tío/a</option><option>Primo/a</option><option>Abuelo/a</option><option>Amigo/a</option><option>Compañero/a de trabajo</option><option>Padrino</option><option>Madrina</option></datalist>
-          </fieldset>
-          <fieldset class="blk"><legend>Distinción</legend>
-            <p class="mut small">Se destaca en Invitados y en las mesas.</p>
-            <div class="seg" style="margin-top:10px">
-              <label class="opt"><input type="radio" name="rol" value="" checked><span>Ninguna</span></label>
-              <label class="opt"><input type="radio" name="rol" value="directa"><span><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:var(--acc)"><use href="#i-crown"/></svg>Familia directa (papá, mamá, hermanos)</span></label>
-              <label class="opt"><input type="radio" name="rol" value="dama"><span><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:var(--novia)"><use href="#i-flower"/></svg>Dama de honor</span></label>
-              <label class="opt"><input type="radio" name="rol" value="caballero"><span><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:var(--novio)"><use href="#i-bow"/></svg>Caballero de honor</span></label>
-            </div>
-          </fieldset>
-          <fieldset class="blk"><legend>Para la fiesta</legend>
-            <div class="seg" style="margin-top:8px"><label class="opt"><input type="radio" name="tipo" value="Adulto" checked><span>Adulto</span></label><label class="opt"><input type="radio" name="tipo" value="Niño"><span>Niño o niña</span></label></div>
-            <span class="fl">Menú</span>
-            <div class="seg" id="inMenu"></div>
-            <label class="fl" for="inNota">Alergias o algo importante (opcional)</label><input id="inNota" name="nota" placeholder="Ej.: alérgica a los mariscos">
-          </fieldset>
-          <fieldset class="blk plus">
-            <label class="switch"><input type="checkbox" id="inAc" name="ac"><span></span>Invitación con acompañante</label>
-            <p class="mut small">El acompañante solo asiste si el titular asiste.</p>
-            <div id="acBox" hidden><label class="fl" for="inAcN">Nombre del acompañante (si ya lo saben)</label><input id="inAcN" name="acn" placeholder="Puede quedar vacío"></div>
-          </fieldset>
-          <div class="err" id="inErr" role="alert"></div>
-          <button class="btn" style="width:100%">Sellar invitación</button>
-          <div class="recent"><h3>Últimos ingresados</h3><div id="recent"></div></div>
-        </form>
-        <div class="envw">
-          <div class="env" id="env">
-            <svg viewBox="0 0 400 330" class="back"><use href="#env-back"/><g class="openf"><use href="#env-flap-open"/></g></svg>
-            <div class="inv"><small>Camila &amp; Tomás tienen el agrado de invitar a</small><div class="nm" id="eNom">Nombre del invitado</div><div class="co" id="eCo"></div><div class="fm" id="eFam"></div></div>
-            <svg viewBox="0 0 400 330"><use href="#env-front"/><g class="closed"><use href="#env-flap-closed"/></g><g class="sealg"><use href="#seal"/></g></svg>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="view" id="v-mesas" hidden></section>
-    <section class="view" id="v-invitados" hidden></section>
-    <section class="view" id="v-plan" hidden></section>
-    <section class="view" id="v-ahorro" hidden></section>
-    <section class="view" id="v-ajustes" hidden></section>
-  </main>
-</div>
-
-<nav class="tabbar" id="tabbar" aria-label="Acceso rápido"></nav>
-<div class="sheet" id="sheet"><div class="in" role="dialog" aria-label="Menú"><div class="grab"></div>
-  <button class="navb" data-go="plan"><svg viewBox="0 0 24 24"><use href="#i-plan"/></svg>Planificación y regalos</button>
-  <button class="navb" data-go="ahorro"><svg viewBox="0 0 24 24"><use href="#i-piggy"/></svg>Ahorro</button>
-  <button class="navb" data-go="ajustes"><svg viewBox="0 0 24 24"><use href="#i-cfg"/></svg>Ajustes de pantalla</button>
-  <button class="navb inst" data-act="install"><svg viewBox="0 0 24 24"><use href="#i-dl"/></svg>Instalar la app en este celular</button>
-  <button class="navb" data-close>Cerrar</button>
-</div></div>
-<div class="sheet" id="instSheet"><div class="in" role="dialog" aria-labelledby="instT"><div class="grab"></div>
-  <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px"><svg viewBox="0 0 512 512" style="width:64px;height:64px;flex:none"><use href="#logo"/></svg><div><h2 id="instT">Instalar la app</h2><p class="mut small">Queda con su ícono en tu pantalla de inicio y se abre como una app.</p></div></div>
-  <div id="instBody"></div>
-  <button class="btn" data-close style="width:100%;margin-top:14px">Entendido</button>
-</div></div>
-<div class="toast" id="toast" role="status"></div>
-<div class="lockw" id="lock" hidden><form class="card" id="lockF" novalidate>
-  <svg viewBox="0 0 512 512" aria-hidden="true"><use href="#logo"/></svg>
-  <h2>Control de matrimonio</h2>
-  <p class="mut small" id="lockT" style="margin:6px 0 14px"></p>
-  <div id="lockU" style="text-align:left;margin-bottom:10px"><label class="fl" for="lockUrl">Enlace de Apps Script (termina en /exec)</label><input id="lockUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
-  <label class="fl" for="lockK" style="text-align:left;display:block">Clave de acceso</label>
-  <input id="lockK" type="password" autocomplete="current-password">
-  <p id="lockMsg" style="color:var(--bad);font-weight:600;min-height:1.4em;margin:8px 0"></p>
-  <button class="btn" id="lockB" style="width:100%">Entrar</button></form></div>
-
-<script src="js/app.js"></script>
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
 </body>
 </html>

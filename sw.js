@@ -1,7 +1,7 @@
-// Service worker: permite instalar la app y abrirla aunque no haya internet.
-// Sube el número de versión cuando cambies archivos, para que se actualice en los celulares.
-const CACHE = 'matrimonio-v5';
-const BASE = ['./', 'index.html', 'css/estilos.css', 'js/app.js', 'manifest.webmanifest',
+// Service worker del envoltorio: solo guarda la cáscara (ícono, página de carga).
+// La app real se carga siempre desde Google Apps Script, así que los arreglos llegan solos.
+const CACHE = 'matrimonio-envoltorio-1';
+const BASE = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
@@ -14,15 +14,12 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-// Muestra lo guardado al instante y lo actualiza en segundo plano.
+// Primero internet; si no hay conexión, usa la copia guardada.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(e.request, { ignoreSearch: true });
-    const net = fetch(e.request).then(r => {
-      if (r && (r.ok || r.type === 'opaque')) c.put(e.request, r.clone());
-      return r;
-    }).catch(() => hit);
-    return hit || net;
-  }));
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then(r => {
+    const copia = r.clone();
+    caches.open(CACHE).then(c => c.put(e.request, copia));
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
