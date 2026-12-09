@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Control de matrimonio</title>
 <meta name="claude:search" content="Plataforma para organizar un matrimonio: panel con cuenta regresiva, costos e invitados por lado; ingreso de invitados como una invitación que se sella con lacre; distribución de mesas tocando o arrastrando familias a mesas redondas; hoja de vida de cada invitado con confirmación y enlace a WhatsApp; planificación de proveedores y registro de regalos. Estética morada con flores, anillos y torta ilustrados. Parecido a un wedding planner o seating chart.">
+<meta name="theme-color" content="#6b3fa0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Matrimonio">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilos.css">
@@ -14,9 +21,10 @@
 
 <div class="app">
   <aside class="side" aria-label="Módulos">
-    <div class="brand"><svg viewBox="0 0 200 150"><use href="#rings"/></svg><div><b id="bName">Camila &amp; Tomás</b><span class="mut small">Control de matrimonio</span></div></div>
+    <div class="brand"><svg viewBox="0 0 512 512" class="logo"><use href="#logo"/></svg><div><b id="bName">Camila &amp; Tomás</b><span class="mut small">Control de matrimonio</span></div></div>
     <div id="sideNav"></div>
     <div class="sp"></div>
+    <button class="navb inst" data-act="install"><svg viewBox="0 0 24 24"><use href="#i-dl"/></svg>Instalar la app</button>
     <button class="navb" data-go="ajustes"><svg viewBox="0 0 24 24"><use href="#i-cfg"/></svg>Ajustes de pantalla</button>
   </aside>
 
@@ -75,7 +83,13 @@
 <div class="sheet" id="sheet"><div class="in" role="dialog" aria-label="Menú"><div class="grab"></div>
   <button class="navb" data-go="plan"><svg viewBox="0 0 24 24"><use href="#i-plan"/></svg>Planificación y regalos</button>
   <button class="navb" data-go="ajustes"><svg viewBox="0 0 24 24"><use href="#i-cfg"/></svg>Ajustes de pantalla</button>
+  <button class="navb inst" data-act="install"><svg viewBox="0 0 24 24"><use href="#i-dl"/></svg>Instalar la app en este celular</button>
   <button class="navb" data-close>Cerrar</button>
+</div></div>
+<div class="sheet" id="instSheet"><div class="in" role="dialog" aria-labelledby="instT"><div class="grab"></div>
+  <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px"><svg viewBox="0 0 512 512" style="width:64px;height:64px;flex:none"><use href="#logo"/></svg><div><h2 id="instT">Instalar la app</h2><p class="mut small">Queda con su ícono en tu pantalla de inicio y se abre como una app.</p></div></div>
+  <div id="instBody"></div>
+  <button class="btn" data-close style="width:100%;margin-top:14px">Entendido</button>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
