@@ -30,6 +30,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side{position:sticky;top:0;height:100vh;background:var(--surf);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
 .brand svg{width:54px;height:40px;flex:none}
+.brand svg.logo{width:46px;height:46px;border-radius:12px;box-shadow:0 4px 12px #3a1d5a40}
+.navb.inst{color:var(--p);font-weight:700}
 .brand b{font:600 1.35rem/1 "Cormorant Garamond",serif;display:block}
 .navb{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:none;cursor:pointer;text-align:left;font-weight:500}
 .navb svg{width:22px;height:22px;flex:none;fill:currentColor;opacity:.8}
