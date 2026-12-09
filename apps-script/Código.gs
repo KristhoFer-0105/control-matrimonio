@@ -13,14 +13,15 @@ const HOJAS = {
   Invitados:   ['id', 'nombre', 'celular', 'lado', 'familiaId', 'familia', 'relacion', 'distincion', 'tipo', 'menu', 'notas', 'acompananteDe', 'estado', 'fechaRespuesta', 'mesa', 'orden'],
   Mesas:       ['id', 'nombre', 'capacidad'],
   Proveedores: ['clave', 'item', 'proveedor', 'costo', 'abonado'],
-  Regalos:     ['id', 'invitadoId', 'invitado', 'tipo', 'estado', 'monto', 'descripcion']
+  Regalos:     ['id', 'invitadoId', 'invitado', 'tipo', 'estado', 'monto', 'descripcion'],
+  Ahorro:      ['id', 'monto', 'quien', 'origen', 'fecha', 'orden']
 };
 const BODA = ['novia', 'novio', 'fecha', 'hora', 'lugar', 'ofic', 'ofTipo', 'ofCel'];
 const ESTADO = { C: 'Confirmado', P: 'Pendiente', R: 'No asiste' };
 const ESTADO_INV = { 'Confirmado': 'C', 'Pendiente': 'P', 'No asiste': 'R' };
 const ROL = { directa: 'Familia directa', dama: 'Dama de honor', caballero: 'Caballero de honor' };
 const ROL_INV = { 'Familia directa': 'directa', 'Dama de honor': 'dama', 'Caballero de honor': 'caballero' };
-const TABLAS = { fams: 'id', guests: 'id', tables: 'id', prov: 'k', gifts: 'id' };
+const TABLAS = { fams: 'id', guests: 'id', tables: 'id', prov: 'k', gifts: 'id', ahorros: 'id' };
 
 function doGet() {
   return HtmlService.createTemplateFromFile('index')
@@ -127,7 +128,8 @@ function datos_(ss) {
     })),
     tables: leer_(ss, 'Mesas').map(r => ({ id: r.id, n: r.nombre, cap: n_(r.capacidad) || 10 })),
     prov: leer_(ss, 'Proveedores').map(r => ({ k: r.clave, l: r.item, prov: r.proveedor, costo: n_(r.costo), pag: n_(r.abonado) })),
-    gifts: leer_(ss, 'Regalos').map(r => ({ id: r.id, g: r.invitadoId, tipo: r.tipo, est: r.estado, monto: n_(r.monto), desc: r.descripcion }))
+    gifts: leer_(ss, 'Regalos').map(r => ({ id: r.id, g: r.invitadoId, tipo: r.tipo, est: r.estado, monto: n_(r.monto), desc: r.descripcion })),
+    ahorros: leer_(ss, 'Ahorro').map(r => ({ id: r.id, monto: n_(r.monto), quien: r.quien, origen: r.origen, fecha: r.fecha, ts: n_(r.orden) }))
   };
 }
 
@@ -137,7 +139,7 @@ function aplicar_(ops) {
   lock.waitLock(20000);
   try {
     const ss = libro_();
-    const d = datos_(ss) || { v: 2, boda: {}, meta: { defCap: 10 }, fams: [], guests: [], tables: [], prov: [], gifts: [] };
+    const d = datos_(ss) || { v: 2, boda: {}, meta: { defCap: 10 }, fams: [], guests: [], tables: [], prov: [], gifts: [], ahorros: [] };
     const tocadas = {};
     ops.forEach(o => {
       if (o.t === 'boda') { Object.assign(d.boda, o.v); tocadas.boda = 1; return; }
@@ -166,6 +168,7 @@ function aplicar_(ops) {
     if (tocadas.tables) escribir_(ss, 'Mesas', d.tables.map(t => [t.id, t.n, t.cap]));
     if (tocadas.prov) escribir_(ss, 'Proveedores', d.prov.map(p => [p.k, p.l, p.prov, p.costo, p.pag]));
     if (tocadas.gifts || tocadas.guests) escribir_(ss, 'Regalos', d.gifts.map(r => [r.id, r.g, nom[r.g] || '', r.tipo, r.est, r.monto, r.desc]));
+    if (tocadas.ahorros) escribir_(ss, 'Ahorro', d.ahorros.map(a => [a.id, a.monto, a.quien, a.origen, a.fecha, a.ts]));
     SpreadsheetApp.flush();
     return datos_(ss);
   } finally {
